@@ -76,18 +76,21 @@ def get_settings() -> Settings:
 
 def _enforce_production_secrets(s: Settings) -> None:
     """Fail fast if production is running with dev placeholder secrets."""
+    import logging
+    _logger = logging.getLogger("subguard.config")
     problems = []
     if "dev-only" in s.audit_hmac_secret:
         problems.append("AUDIT_HMAC_SECRET contains dev placeholder")
     if "dev-only" in s.api_secret_key:
         problems.append("API_SECRET_KEY contains dev placeholder")
-    if not s.stripe_billing_key:
-        problems.append("STRIPE_BILLING_KEY not set")
     if problems:
         raise ValueError(
             f"PRODUCTION SECURITY ERROR — cannot start with insecure config:\n"
             + "\n".join(f"  - {p}" for p in problems)
         )
+    # Non-fatal warnings for optional integrations
+    if not s.stripe_billing_key:
+        _logger.warning("STRIPE_BILLING_KEY not set — Stripe Checkout disabled, signup still works")
 
 
 def _detect_misclassified_environment(s: Settings, logger) -> None:
