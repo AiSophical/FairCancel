@@ -1,0 +1,114 @@
+"""Application configuration — loaded from environment variables."""
+
+from pydantic_settings import BaseSettings
+from functools import lru_cache
+
+
+class Settings(BaseSettings):
+    # Database
+    database_url: str = "postgresql+asyncpg://subguard:subguard@localhost:5432/subguard"
+    database_url_sync: str = "postgresql://subguard:subguard@localhost:5432/subguard"
+
+    # Redis
+    redis_url: str = "redis://localhost:6379/0"
+
+    # Stripe (processor — for customer cancellations)
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+
+    # Stripe billing (SubGuard's own billing)
+    stripe_billing_key: str = ""  # Stripe key for SubGuard billing
+    stripe_billing_webhook_secret: str = ""
+    stripe_price_starter: str = ""  # price_xxx for $149/mo
+    stripe_price_growth: str = ""  # price_xxx for $349/mo
+    stripe_price_scale: str = ""  # price_xxx for $799/mo
+    stripe_price_enterprise: str = ""  # price_xxx for $2499/mo
+
+    # App URLs
+    app_url: str = "http://localhost:3000"
+
+    # PayPal
+    paypal_client_id: str = ""
+    paypal_client_secret: str = ""
+
+    # Adyen
+    adyen_api_key: str = ""
+    adyen_hmac_key: str = ""  # Separate HMAC key for webhook verification
+    adyen_merchant_account: str = ""
+
+    # Recurly
+    recurly_api_key: str = ""
+
+    # Audit
+    audit_hmac_secret: str = "dev-only-change-in-production"
+
+    # Email
+    resend_api_key: str = ""
+    email_from: str = "noreply@subguard.io"
+
+    # Slack
+    slack_webhook_url: str = ""
+
+    # API
+    api_secret_key: str = "dev-only-change-in-production"
+    api_host: str = "0.0.0.0"
+    api_port: int = 8000
+
+    # Environment
+    environment: str = "development"
+
+    # Data retention (ROSCA requires 3 years minimum)
+    audit_retention_days: int = 1095  # 3 years
+
+    model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
+
+
+@lru_cache
+def get_settings() -> Settings:
+    import logging
+    s = Settings()
+    if s.environment == "production":
+        _enforce_production_secrets(s)
+    else:
+        _detect_misclassified_environment(s, logging.getLogger("subguard.config"))
+    return s
+
+
+def _enforce_production_secrets(s: Settings) -> None:
+    """Fail fast if production is running with dev placeholder secrets."""
+    problems = []
+    if "dev-only" in s.audit_hmac_secret:
+        problems.append("AUDIT_HMAC_SECRET contains dev placeholder")
+    if "dev-only" in s.api_secret_key:
+        problems.append("API_SECRET_KEY contains dev placeholder")
+    if not s.stripe_billing_key:
+        problems.append("STRIPE_BILLING_KEY not set")
+    if problems:
+        raise ValueError(
+            f"PRODUCTION SECURITY ERROR — cannot start with insecure config:\n"
+            + "\n".join(f"  - {p}" for p in problems)
+        )
+
+
+def _detect_misclassified_environment(s: Settings, logger) -> None:
+    """Warn if it looks like production but ENVIRONMENT != 'production'.
+
+    Heuristic: if real Stripe keys or non-localhost DB URLs are configured
+    but environment is still 'development', someone forgot to set it.
+    """
+    signals = []
+    if s.stripe_billing_key and s.stripe_billing_key.startswith("sk_live_"):
+        signals.append("STRIPE_BILLING_KEY is a live key")
+    if s.stripe_secret_key and s.stripe_secret_key.startswith("sk_live_"):
+        signals.append("STRIPE_SECRET_KEY is a live key")
+    if s.database_url and "localhost" not in s.database_url and "127.0.0.1" not in s.database_url:
+        signals.append(f"DATABASE_URL points to non-localhost host")
+    if s.app_url and "localhost" not in s.app_url and "127.0.0.1" not in s.app_url:
+        signals.append(f"APP_URL is {s.app_url} (not localhost)")
+
+    if signals:
+        logger.critical(
+            f"ENVIRONMENT is '{s.environment}' but config looks like production:\n"
+            + "\n".join(f"  - {sig}" for sig in signals)
+            + "\n  Set ENVIRONMENT=production to enable security enforcement."
+        )
