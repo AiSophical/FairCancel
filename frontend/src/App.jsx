@@ -11,6 +11,7 @@ import Dashboard from './pages/Dashboard'
 import Cancellations from './pages/Cancellations'
 import Compliance from './pages/Compliance'
 import AuditTrail from './pages/AuditTrail'
+import AuditTrailIndex from './pages/AuditTrailIndex'
 import Settings from './pages/Settings'
 import { fetchMe } from './lib/api'
 
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/cancellations" element={<Cancellations />} />
         <Route path="/compliance" element={<Compliance />} />
+        <Route path="/audit" element={<AuditTrailIndex />} />
         <Route path="/audit/:cancellationId" element={<AuditTrail />} />
         <Route path="/settings" element={<Settings />} />
       </Route>

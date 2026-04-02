@@ -8,13 +8,14 @@ const JURISDICTIONS = [
   { id: 'US-NY', label: 'New York (GBL 29-BB)' },
   { id: 'EU', label: 'EU (DSA, GDPR)' },
   { id: 'UK', label: 'UK (DMCCA)' },
-  { id: 'CARD', label: 'Visa/Mastercard Rules' },
+  { id: 'VISA', label: 'Visa Subscription Rules' },
+  { id: 'MC', label: 'Mastercard Subscription Rules' },
 ]
 
 export default function Settings() {
   const [apiKey, setApiKey] = useState('')
   const [copied, setCopied] = useState(false)
-  const [selectedJurisdictions, setSelectedJurisdictions] = useState(['US', 'US-CA', 'CARD'])
+  const [selectedJurisdictions, setSelectedJurisdictions] = useState(['US', 'US-CA', 'VISA'])
   const [processor, setProcessor] = useState('stripe')
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState(null)

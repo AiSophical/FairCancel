@@ -8,6 +8,7 @@ const nav = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/cancellations', icon: XCircle, label: 'Cancellations' },
   { to: '/compliance', icon: ShieldCheck, label: 'Compliance' },
+  { to: '/audit', icon: FileText, label: 'Audit Trail' },
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
 

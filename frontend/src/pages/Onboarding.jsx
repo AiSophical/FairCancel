@@ -4,6 +4,7 @@ import {
   ShieldCheck, Key, Code, Globe, CheckCircle, ArrowRight, ArrowLeft,
   Copy, Check, Loader2,
 } from 'lucide-react'
+import { fetchMe } from '../lib/api'
 
 const STEPS = [
   { label: 'API Key', icon: Key },
@@ -37,8 +38,9 @@ export default function Onboarding() {
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    const key = localStorage.getItem('sg_api_key')
-    if (key) setApiKey(key)
+    fetchMe().then((me) => {
+      if (me?.api_key) setApiKey(me.api_key)
+    }).catch(() => {})
   }, [])
 
   const copyKey = () => {
@@ -58,10 +60,8 @@ export default function Onboarding() {
     try {
       await fetch('/api/v1/billing/onboarding-complete', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-API-Key': apiKey,
-        },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ processor, jurisdictions }),
       })
     } catch {
