@@ -37,6 +37,7 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
         sa.Column("is_active", sa.Boolean(), nullable=False, server_default="true"),
         sa.Column("onboarding_complete", sa.Boolean(), nullable=False, server_default="false"),
+        sa.Column("notification_settings", postgresql.JSONB()),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_companies_email", "companies", ["email"], unique=True)
@@ -69,15 +70,24 @@ def upgrade() -> None:
     op.create_index("ix_subscriptions_company_id", "subscriptions", ["company_id"])
     op.create_index("ix_subscriptions_processor_sub_id", "subscriptions", ["processor_subscription_id"])
 
-    # Cancellation status enum
+    # Cancellation status enum (raw SQL with IF NOT EXISTS for robustness)
+    op.execute("""
+        DO $$ BEGIN
+            CREATE TYPE cancellationstatus AS ENUM (
+                'pending', 'compliance_check', 'processing',
+                'completed', 'failed', 'refund_pending'
+            );
+        EXCEPTION
+            WHEN duplicate_object THEN null;
+        END $$;
+    """)
+
+    # Cancellation Requests
     cancellation_status = postgresql.ENUM(
         "pending", "compliance_check", "processing", "completed", "failed", "refund_pending",
         name="cancellationstatus",
-        create_type=True,
+        create_type=False,
     )
-    cancellation_status.create(op.get_bind(), checkfirst=True)
-
-    # Cancellation Requests
     op.create_table(
         "cancellation_requests",
         sa.Column("id", sa.UUID(), nullable=False),
