@@ -20,7 +20,7 @@ from datetime import datetime, timezone, timedelta
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
-from passlib.context import CryptContext
+import bcrypt
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -40,16 +40,14 @@ TIER_PRICES = {
     "enterprise": 2499,
 }
 
-# Password hashing — bcrypt with automatic salt
-_pwd_ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
+# Password hashing — bcrypt direct (passlib is incompatible with bcrypt>=4.1)
 
 def _hash_password(password: str) -> str:
-    return _pwd_ctx.hash(password)
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
 def _verify_password(password: str, hashed: str) -> bool:
-    return _pwd_ctx.verify(password, hashed)
+    return bcrypt.checkpw(password.encode(), hashed.encode())
 
 
 # Rate limiting — per-IP tracking (in-memory is fine for single-process)
