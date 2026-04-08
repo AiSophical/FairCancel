@@ -7,6 +7,7 @@ os.environ["ENVIRONMENT"] = "development"
 os.environ["AUDIT_HMAC_SECRET"] = "test-secret"
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
 os.environ["DATABASE_URL_SYNC"] = "sqlite://"
+os.environ["RATE_LIMIT_BACKEND"] = "memory"
 
 # Register PostgreSQL type compilers for SQLite so models work in tests
 from sqlalchemy.dialects.postgresql import JSONB, UUID
