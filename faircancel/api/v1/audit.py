@@ -7,10 +7,12 @@ Used for compliance evidence, FTC/ROSCA audits, and internal review.
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from subguard.api.v1.deps import get_current_company
 from subguard.api.v1.schemas import AuditTrailResponse, AuditEntryResponse
 from subguard.api.v1.services import audit_trail
+from subguard.database import get_db
 from subguard.models.company import Company
 
 router = APIRouter(tags=["audit"])
@@ -20,6 +22,7 @@ router = APIRouter(tags=["audit"])
 async def get_audit_trail(
     cancellation_id: str,
     company: Company = Depends(get_current_company),
+    db: AsyncSession = Depends(get_db),
 ):
     """Get the audit trail for a cancellation.
 
@@ -27,12 +30,14 @@ async def get_audit_trail(
     tamper-evidence verification. This data is suitable for
     FTC/ROSCA compliance evidence.
     """
-    entries = audit_trail.get_trail(cancellation_id, company_id=str(company.id))
+    entries = await audit_trail.get_trail_async(
+        cancellation_id, company_id=str(company.id), db=db
+    )
 
     if not entries:
         raise HTTPException(status_code=404, detail=f"No audit trail for {cancellation_id}")
 
-    is_valid, _ = audit_trail.verify()
+    is_valid, _ = audit_trail.verify_cancellation(entries)
 
     return AuditTrailResponse(
         cancellation_id=cancellation_id,
@@ -56,6 +61,7 @@ async def get_audit_trail(
 async def export_audit_trail(
     cancellation_id: str,
     company: Company = Depends(get_current_company),
+    db: AsyncSession = Depends(get_db),
 ):
     """Export audit trail as JSON for compliance evidence.
 
@@ -63,8 +69,10 @@ async def export_audit_trail(
     submission to FTC, state attorneys general, or internal compliance teams.
     3-year retention policy per ROSCA requirements.
     """
-    entries = audit_trail.get_trail(cancellation_id, company_id=str(company.id))
+    entries = await audit_trail.get_trail_async(
+        cancellation_id, company_id=str(company.id), db=db
+    )
     if not entries:
         raise HTTPException(status_code=404, detail=f"No audit trail for {cancellation_id}")
 
-    return audit_trail.export_json(cancellation_id)
+    return audit_trail.export_json(cancellation_id=cancellation_id, entries=entries)

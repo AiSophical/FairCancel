@@ -1,4 +1,4 @@
-"""Tamper-evident audit trail — HMAC-SHA256 chain for cancellation events.
+"""FairCancel tamper-evident audit trail — HMAC-SHA256 chain for cancellation events.
 
 Provides:
 1. HMAC-SHA256 tamper-evident chain
@@ -164,12 +164,17 @@ class SubGuardAuditTrail:
             for row in rows
         ]
 
-    async def verify_async(self, cancellation_id: str | None = None, db=None) -> tuple[bool, int | None]:
+    async def verify_async(
+        self,
+        cancellation_id: str | None = None,
+        company_id: str | None = None,
+        db=None,
+    ) -> tuple[bool, int | None]:
         """Verify chain integrity from DB entries."""
         if db is None or cancellation_id is None:
             return self.verify()
 
-        entries = await self.get_trail_async(cancellation_id, db=db)
+        entries = await self.get_trail_async(cancellation_id, company_id=company_id, db=db)
         return self._verify_entries(entries)
 
     # ------------------------------------------------------------------
@@ -178,10 +183,43 @@ class SubGuardAuditTrail:
 
     def verify(self) -> tuple[bool, int | None]:
         """Verify the entire in-memory chain integrity."""
-        return self._verify_entries(self._entries)
+        return self._verify_full_chain(self._entries)
 
-    def _verify_entries(self, entries: list[AuditEntryData]) -> tuple[bool, int | None]:
-        """Verify a list of entries for chain integrity."""
+    def verify_cancellation(self, entries: list[AuditEntryData]) -> tuple[bool, int | None]:
+        """Verify integrity of entries for a specific cancellation.
+
+        Checks both:
+        1. HMAC authenticity — each entry's hash matches its data
+        2. Chain linkage — each entry's prev_hash matches the previous entry's hash
+           (proves entries haven't been reordered, duplicated, or deleted)
+        Used for per-cancellation audit trail endpoints.
+        """
+        for i, entry in enumerate(entries):
+            # Verify HMAC hash authenticity
+            canonical = json.dumps(entry.data, sort_keys=True, default=str)
+            expected = self._compute_hash(
+                entry.index, entry.timestamp, entry.event_type,
+                entry.cancellation_id, canonical, entry.prev_hash,
+            )
+            if entry.hash != expected:
+                logger.warning(
+                    f"INTEGRITY VIOLATION: entry {entry.index} for cancellation "
+                    f"{entry.cancellation_id} — hash mismatch"
+                )
+                return False, entry.index
+
+            # Verify chain linkage — prev_hash must reference the prior entry
+            if i > 0 and entry.prev_hash != entries[i - 1].hash:
+                logger.warning(
+                    f"INTEGRITY VIOLATION: entry {entry.index} for cancellation "
+                    f"{entry.cancellation_id} — chain linkage broken "
+                    f"(prev_hash does not match entry {entries[i - 1].index})"
+                )
+                return False, entry.index
+        return True, None
+
+    def _verify_full_chain(self, entries: list[AuditEntryData]) -> tuple[bool, int | None]:
+        """Verify a full chain from genesis (all entries, sequential)."""
         prev_hash = GENESIS_HASH
         for entry in entries:
             canonical = json.dumps(entry.data, sort_keys=True, default=str)
@@ -194,29 +232,54 @@ class SubGuardAuditTrail:
             prev_hash = entry.hash
         return True, None
 
+    def _verify_entries(self, entries: list[AuditEntryData]) -> tuple[bool, int | None]:
+        """Alias for backward compat — delegates to verify_cancellation."""
+        return self.verify_cancellation(entries)
+
     def get_trail(self, cancellation_id: str, company_id: str | None = None) -> list[AuditEntryData]:
         """Get all entries for a specific cancellation (in-memory)."""
         entries = [e for e in self._entries if e.cancellation_id == cancellation_id]
-        if company_id and entries:
-            if entries[0].company_id and entries[0].company_id != company_id:
-                return []
+        if company_id:
+            entries = [e for e in entries if e.company_id == company_id]
         return entries
 
-    def export_json(self, cancellation_id: str | None = None) -> dict:
-        """Export audit trail as JSON (for FTC/ROSCA evidence)."""
-        entries = self.get_trail(cancellation_id) if cancellation_id else self._entries
-        is_valid, break_at = self.verify()
+    def export_json(
+        self,
+        cancellation_id: str | None = None,
+        *,
+        entries: list[AuditEntryData] | None = None,
+    ) -> dict:
+        """Export audit trail as JSON (for FTC/ROSCA evidence).
+
+        Pass ``entries`` when loading from PostgreSQL so export matches the
+        authenticated tenant and does not rely on in-memory state.
+        """
+        if entries is not None:
+            resolved = entries
+            cid = cancellation_id or (resolved[0].cancellation_id if resolved else None)
+        elif cancellation_id:
+            resolved = self.get_trail(cancellation_id)
+            cid = cancellation_id
+        else:
+            resolved = self._entries
+            cid = None
+
+        # Use per-cancellation verify for subsets, full chain for global export
+        if cid:
+            is_valid, break_at = self.verify_cancellation(resolved)
+        else:
+            is_valid, break_at = self.verify()
 
         return {
-            "format": "subguard-audit-trail",
+            "format": "faircancel-audit-trail",
             "version": "1.0",
             "exported_at": time.time(),
             "chain_integrity": "VERIFIED" if is_valid else f"BROKEN at index {break_at}",
-            "entries_count": len(entries),
-            "head_hash": self._head_hash,
+            "entries_count": len(resolved),
+            "head_hash": resolved[-1].hash if resolved else GENESIS_HASH,
             "algorithm": "HMAC-SHA256",
             "retention_policy": "3 years (ROSCA requirement)",
-            "entries": [e.to_dict() for e in entries],
+            "entries": [e.to_dict() for e in resolved],
         }
 
     @property

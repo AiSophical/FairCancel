@@ -50,10 +50,26 @@ class TestAuditTrail:
         trail.record("cancel_completed", "CR-001", {"status": "done"})
 
         export = trail.export_json("CR-001")
-        assert export["format"] == "subguard-audit-trail"
+        assert export["format"] == "faircancel-audit-trail"
         assert export["chain_integrity"] == "VERIFIED"
         assert export["entries_count"] == 2
         assert "3 years" in export["retention_policy"]
+
+    def test_export_json_accepts_entries_list(self, trail):
+        """Production path passes DB-loaded entries so export does not use RAM."""
+        trail.record("cancel_requested", "CR-001", {"user_id": "u1"})
+        trail.record("cancel_completed", "CR-001", {"status": "done"})
+        entries = trail.get_trail("CR-001")
+        export = trail.export_json(cancellation_id="CR-001", entries=entries)
+        assert export["entries_count"] == 2
+        assert export["chain_integrity"] == "VERIFIED"
+
+    def test_get_trail_filters_by_company_id(self, trail):
+        trail.record("a", "CR-001", {"n": 1}, company_id="co-a")
+        trail.record("b", "CR-001", {"n": 2}, company_id="co-b")
+        assert len(trail.get_trail("CR-001")) == 2
+        assert len(trail.get_trail("CR-001", company_id="co-a")) == 1
+        assert trail.get_trail("CR-001", company_id="co-a")[0].data["n"] == 1
 
     def test_tamper_detection(self, trail):
         trail.record("cancel_requested", "CR-001", {"user_id": "u1"})
