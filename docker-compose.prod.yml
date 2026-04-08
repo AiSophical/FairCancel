@@ -11,6 +11,23 @@ services:
     networks:
       - internal
 
+  worker:
+    build: .
+    restart: always
+    env_file: .env
+    command: >
+      celery -A subguard.tasks.celery_app worker
+      --loglevel=info
+      --max-tasks-per-child=1000
+      --concurrency=3
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+
   nginx:
     build:
       context: .
@@ -18,9 +35,11 @@ services:
     restart: always
     ports:
       - "80:80"
+      - "443:443"
     volumes:
-      - ./nginx-init.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx-ssl.conf:/etc/nginx/conf.d/default.conf:ro
       - certbot-www:/var/www/certbot:ro
+      - certbot-conf:/etc/letsencrypt:ro
     depends_on:
       - api
     networks:
@@ -28,6 +47,7 @@ services:
 
   certbot:
     image: certbot/certbot
+    restart: always
     volumes:
       - certbot-conf:/etc/letsencrypt
       - certbot-www:/var/www/certbot
@@ -50,6 +70,58 @@ services:
     networks:
       - internal
     # Not exposed to host — only accessible from internal network
+
+  # ─── Automated PostgreSQL Backup ─────────────────────────────────────
+  # ROSCA requires 3-year data retention. Daily compressed backups.
+  # Keeps 30 daily + 12 monthly backups on the host filesystem.
+  pg-backup:
+    image: postgres:16-alpine
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: subguard
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: subguard
+    volumes:
+      - ./backups:/backups
+    entrypoint: >
+      /bin/sh -c '
+        mkdir -p /backups/daily /backups/monthly
+        while true; do
+          TIMESTAMP=$$(date +%Y%m%d_%H%M%S)
+          DAY_OF_MONTH=$$(date +%d)
+          DAILY_FILE="/backups/daily/subguard_$${TIMESTAMP}.sql.gz"
+
+          echo "[pg-backup] Starting backup $${TIMESTAMP}..."
+          pg_dump -Fc --no-owner --no-privileges | gzip > "$${DAILY_FILE}"
+
+          if [ $$? -eq 0 ]; then
+            SIZE=$$(du -h "$${DAILY_FILE}" | cut -f1)
+            echo "[pg-backup] OK — $${DAILY_FILE} ($${SIZE})"
+
+            # On the 1st of each month, copy to monthly archive
+            if [ "$$DAY_OF_MONTH" = "01" ]; then
+              cp "$${DAILY_FILE}" "/backups/monthly/subguard_monthly_$${TIMESTAMP}.sql.gz"
+              echo "[pg-backup] Monthly archive created"
+            fi
+
+            # Prune: keep last 30 daily, 12 monthly
+            ls -t /backups/daily/subguard_*.sql.gz 2>/dev/null | tail -n +31 | xargs rm -f 2>/dev/null
+            ls -t /backups/monthly/subguard_monthly_*.sql.gz 2>/dev/null | tail -n +13 | xargs rm -f 2>/dev/null
+          else
+            echo "[pg-backup] FAILED — check DB connectivity"
+            rm -f "$${DAILY_FILE}"
+          fi
+
+          # Sleep 24 hours
+          sleep 86400
+        done
+      '
+    networks:
+      - internal
 
   redis:
     image: redis:7-alpine

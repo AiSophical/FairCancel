@@ -1,13 +1,13 @@
 #!/bin/bash
-# SubGuard — Production deployment script for Hetzner CPX22 (Ubuntu 24.04)
+# FairCancel — Production deployment script for Hetzner CPX22 (Ubuntu 24.04)
 # Usage: ssh root@YOUR_SERVER_IP 'bash -s' < deploy.sh
 set -euo pipefail
 
-DOMAIN="${1:-app.subguard.io}"
-EMAIL="${2:-admin@subguard.io}"
-DEPLOY_DIR="/opt/subguard"
+DOMAIN="${1:-app.faircancel.com}"
+EMAIL="${2:-admin@faircancel.com}"
+DEPLOY_DIR="/opt/faircancel"
 
-echo "=== SubGuard Production Deploy ==="
+echo "=== FairCancel Production Deploy ==="
 echo "Domain: $DOMAIN"
 echo "Email:  $EMAIL"
 echo ""
@@ -41,7 +41,7 @@ if [ -d "$DEPLOY_DIR" ]; then
     cd "$DEPLOY_DIR"
     git pull
 else
-    git clone https://github.com/YOUR_ORG/subguard.git "$DEPLOY_DIR"
+    git clone https://github.com/YOUR_ORG/faircancel.git "$DEPLOY_DIR"
     cd "$DEPLOY_DIR"
 fi
 
@@ -74,7 +74,7 @@ server {
     listen 80;
     server_name _;
     location /.well-known/acme-challenge/ { root /var/www/certbot; }
-    location / { return 200 'SubGuard setup in progress'; add_header Content-Type text/plain; }
+    location / { return 200 'FairCancel setup in progress'; add_header Content-Type text/plain; }
 }
 INITNGINX
 
@@ -85,7 +85,7 @@ docker run -d --name nginx-init -p 80:80 \
 
 # Request cert
 docker run --rm \
-    -v subguard_certbot-conf:/etc/letsencrypt \
+    -v faircancel_certbot-conf:/etc/letsencrypt \
     -v /var/www/certbot:/var/www/certbot \
     certbot/certbot certonly --webroot \
     -w /var/www/certbot \
@@ -99,7 +99,7 @@ docker rm nginx-init 2>/dev/null || true
 
 # Update nginx.conf with actual domain
 sed -i "s/server_name _;/server_name $DOMAIN;/g" nginx.conf
-sed -i "s|/etc/letsencrypt/live/subguard/|/etc/letsencrypt/live/$DOMAIN/|g" nginx.conf
+sed -i "s|/etc/letsencrypt/live/faircancel/|/etc/letsencrypt/live/$DOMAIN/|g" nginx.conf
 
 # ── 6. Build and start ──
 echo "[6/7] Building and starting services..."
@@ -115,7 +115,7 @@ echo "[7/7] Running database migrations..."
 docker compose -f docker-compose.prod.yml exec -T api alembic upgrade head
 
 echo ""
-echo "=== SubGuard deployed! ==="
+echo "=== FairCancel deployed! ==="
 echo "  https://$DOMAIN"
 echo "  API: https://$DOMAIN/api/v1/health"
 echo ""
