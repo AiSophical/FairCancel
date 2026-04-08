@@ -16,7 +16,7 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Companies (SubGuard's customers)
+    # Companies (FairCancel's customers)
     op.create_table(
         "companies",
         sa.Column("id", sa.UUID(), nullable=False),

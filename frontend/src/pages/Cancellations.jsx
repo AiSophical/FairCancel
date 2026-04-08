@@ -67,8 +67,8 @@ export default function Cancellations() {
   }
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-6">
+    <div className="p-4 sm:p-8">
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Cancellations</h1>
           <p className="text-sm text-gray-500 mt-1">{total} total cancellation requests</p>
@@ -102,6 +102,7 @@ export default function Cancellations() {
 
       {/* Table */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50/50">
@@ -151,6 +152,7 @@ export default function Cancellations() {
             })}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Pagination */}
@@ -161,12 +163,12 @@ export default function Cancellations() {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-50"
+              className="px-3 py-2 sm:py-1.5 border border-gray-200 rounded-lg disabled:opacity-50"
             >Previous</button>
             <button
               onClick={() => setPage((p) => p + 1)}
               disabled={page >= Math.ceil(total / limit)}
-              className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-50"
+              className="px-3 py-2 sm:py-1.5 border border-gray-200 rounded-lg disabled:opacity-50"
             >Next</button>
           </div>
         </div>

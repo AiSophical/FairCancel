@@ -7,6 +7,25 @@ const API_BASE = '/api/v1';
 const authFetch = (url, opts = {}) =>
   fetch(url, { credentials: 'include', ...opts });
 
+/**
+ * Extract a human-readable error message from a FastAPI error response.
+ * Handles both simple string detail and Pydantic 422 validation arrays.
+ */
+function extractError(data, fallback = 'Something went wrong') {
+  const detail = data?.detail;
+  if (!detail) return fallback;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail) && detail.length > 0) {
+    // Pydantic validation errors: [{loc, msg, type}, ...]
+    // msg format is "Value error, <message>" — strip the prefix
+    return detail
+      .map((e) => (e.msg || '').replace(/^Value error,\s*/i, ''))
+      .filter(Boolean)
+      .join('. ') || fallback;
+  }
+  return fallback;
+}
+
 export async function fetchMe() {
   const res = await authFetch(`${API_BASE}/billing/me`);
   if (!res.ok) return null;
@@ -21,7 +40,7 @@ export async function login(email, password) {
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.detail || 'Login failed');
+    throw new Error(extractError(data, 'Login failed'));
   }
   return res.json();
 }
@@ -34,7 +53,7 @@ export async function signup(company_name, email, password, tier) {
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.detail || 'Signup failed');
+    throw new Error(extractError(data, 'Signup failed'));
   }
   return res.json();
 }

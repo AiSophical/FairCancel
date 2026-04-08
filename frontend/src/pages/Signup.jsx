@@ -11,6 +11,7 @@ export default function Signup() {
     company_name: '',
     email: '',
     password: '',
+    confirm_password: '',
     tier: 'growth',
   })
 
@@ -19,6 +20,12 @@ export default function Signup() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+
+    if (form.password !== form.confirm_password) {
+      setError('Passwords do not match')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -42,7 +49,7 @@ export default function Signup() {
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-6">
             <ShieldCheck className="w-8 h-8 text-emerald-500" />
-            <span className="text-2xl font-bold text-gray-900">SubGuard</span>
+            <span className="text-2xl font-bold text-gray-900">FairCancel</span>
           </Link>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Create your account</h1>
           <p className="text-sm text-gray-500">14-day free trial. No credit card required.</p>
@@ -85,6 +92,25 @@ export default function Signup() {
               />
             </div>
             <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Confirm password</label>
+              <input
+                type="password"
+                value={form.confirm_password}
+                onChange={set('confirm_password')}
+                placeholder="Re-enter your password"
+                required
+                minLength={8}
+                className={`w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none ${
+                  form.confirm_password && form.password !== form.confirm_password
+                    ? 'border-red-300 bg-red-50'
+                    : 'border-gray-200'
+                }`}
+              />
+              {form.confirm_password && form.password !== form.confirm_password && (
+                <p className="text-xs text-red-500 mt-1">Passwords do not match</p>
+              )}
+            </div>
+            <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Plan</label>
               <select
                 value={form.tier}
@@ -122,7 +148,7 @@ export default function Signup() {
 
           <p className="text-center text-xs text-gray-400 mt-4">
             By signing up you agree to our Terms of Service.
-            SubGuard is not legal advice.
+            FairCancel is not legal advice.
           </p>
         </form>
 

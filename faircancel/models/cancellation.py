@@ -1,4 +1,4 @@
-"""Cancellation request model — core entity in SubGuard."""
+"""Cancellation request model — core entity in FairCancel."""
 
 import enum
 import uuid

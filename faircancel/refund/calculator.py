@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
 
 
 @dataclass
@@ -98,8 +99,14 @@ class RefundCalculator:
                     note="Annual plan — no days remaining",
                 )
 
-            refund_amount = (amount * days_remaining) / days_total
-            refund_amount = _round_currency(refund_amount, currency)
+            # Use Decimal for currency precision (avoids float rounding errors)
+            refund_amount = float(
+                (Decimal(str(amount)) * days_remaining / days_total)
+                .quantize(
+                    Decimal("1") if currency in ZERO_DECIMAL else Decimal("0.01"),
+                    rounding=ROUND_HALF_UP,
+                )
+            )
 
             min_amount = MIN_REFUND.get(currency, 0.50)
             if refund_amount < min_amount:

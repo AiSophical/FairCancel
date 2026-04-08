@@ -84,7 +84,9 @@ class TestSignup:
         }
         await client.post("/api/v1/billing/signup", json=payload)
         resp = await client.post("/api/v1/billing/signup", json=payload)
-        assert resp.status_code == 409
+        # Returns generic 400 (not 409) to prevent email enumeration
+        assert resp.status_code == 400
+        assert "Unable to create account" in resp.json()["detail"]
 
     @pytest.mark.asyncio
     async def test_all_tiers_valid(self, client):

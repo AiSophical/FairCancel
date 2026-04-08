@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import {
-  LayoutDashboard, XCircle, ShieldCheck, Settings, FileText, Activity, LogOut
+  LayoutDashboard, XCircle, ShieldCheck, Settings, FileText, Activity, LogOut, Menu, X
 } from 'lucide-react'
 import { logout } from '../lib/api'
 
@@ -14,6 +15,7 @@ const nav = [
 
 export default function Layout() {
   const navigate = useNavigate()
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   const handleLogout = async () => {
     await logout()
@@ -21,13 +23,36 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex flex-col md:flex-row h-screen bg-gray-50">
+      {/* Mobile header */}
+      <div className="md:hidden flex items-center justify-between bg-gray-900 px-4 py-3">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-6 h-6 text-emerald-400" />
+          <span className="text-lg font-bold text-white">FairCancel</span>
+        </div>
+        <button onClick={() => setMobileOpen(!mobileOpen)} className="text-gray-300">
+          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+
+      {/* Backdrop overlay */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 bg-gray-900 text-gray-300 flex flex-col">
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-gray-900 text-gray-300 flex flex-col transform transition-transform md:relative md:translate-x-0 ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         <div className="p-6 border-b border-gray-800">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-7 h-7 text-emerald-400" />
-            <span className="text-xl font-bold text-white">SubGuard</span>
+            <span className="text-xl font-bold text-white">FairCancel</span>
           </div>
           <p className="text-xs text-gray-500 mt-1">Subscription Compliance</p>
         </div>
@@ -37,6 +62,7 @@ export default function Layout() {
             <NavLink
               key={to}
               to={to}
+              onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                   isActive

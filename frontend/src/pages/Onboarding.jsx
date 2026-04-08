@@ -40,7 +40,9 @@ export default function Onboarding() {
   useEffect(() => {
     fetchMe().then((me) => {
       if (me?.api_key) setApiKey(me.api_key)
-    }).catch(() => {})
+    }).catch((err) => {
+      console.error('Failed to fetch session:', err)
+    })
   }, [])
 
   const copyKey = () => {
@@ -73,13 +75,13 @@ export default function Onboarding() {
   }
 
   const widgetCode = `<script
-  src="https://js.subguard.io/cancel-widget.js"
+  src="https://js.faircancel.com/cancel-widget.js"
   data-key="${apiKey}"
   data-processor="${processor}"
 ></script>
 
 <!-- Place where you want the cancel button -->
-<div id="subguard-cancel"></div>`
+<div id="faircancel-cancel"></div>`
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -87,13 +89,13 @@ export default function Onboarding() {
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center gap-2">
           <ShieldCheck className="w-6 h-6 text-emerald-500" />
-          <span className="text-lg font-bold text-gray-900">SubGuard</span>
+          <span className="text-lg font-bold text-gray-900">FairCancel</span>
           <span className="text-sm text-gray-400 ml-2">Setup</span>
         </div>
       </div>
 
       {/* Progress */}
-      <div className="max-w-3xl mx-auto px-6 py-8">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="flex items-center justify-between mb-12">
           {STEPS.map((s, i) => {
             const Icon = s.icon
@@ -112,7 +114,7 @@ export default function Onboarding() {
                   {s.label}
                 </span>
                 {i < STEPS.length - 1 && (
-                  <div className={`w-12 lg:w-24 h-px ${done ? 'bg-emerald-500' : 'bg-gray-200'}`} />
+                  <div className={`w-4 sm:w-12 lg:w-24 h-px ${done ? 'bg-emerald-500' : 'bg-gray-200'}`} />
                 )}
               </div>
             )
@@ -121,7 +123,7 @@ export default function Onboarding() {
 
         {/* Step 0: API Key */}
         {step === 0 && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-8">
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-8">
             <h2 className="text-xl font-bold text-gray-900 mb-2">Your API Key</h2>
             <p className="text-sm text-gray-500 mb-6">
               Use this key in the <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs">X-API-Key</code> header
@@ -151,7 +153,7 @@ export default function Onboarding() {
 
         {/* Step 1: Widget */}
         {step === 1 && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-8">
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-8">
             <h2 className="text-xl font-bold text-gray-900 mb-2">Cancel Widget</h2>
             <p className="text-sm text-gray-500 mb-6">
               Add this snippet to your website. Your customers get a compliance-checked 1-click cancel button.
@@ -176,7 +178,7 @@ export default function Onboarding() {
               </div>
             </div>
 
-            <pre className="bg-gray-900 text-gray-300 rounded-lg p-5 text-sm overflow-x-auto mb-6 leading-relaxed">
+            <pre className="bg-gray-900 text-gray-300 rounded-lg p-3 sm:p-5 text-xs sm:text-sm overflow-x-auto mb-6 leading-relaxed">
               {widgetCode}
             </pre>
 
@@ -197,10 +199,10 @@ export default function Onboarding() {
 
         {/* Step 2: Jurisdictions */}
         {step === 2 && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-8">
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-8">
             <h2 className="text-xl font-bold text-gray-900 mb-2">Select Jurisdictions</h2>
             <p className="text-sm text-gray-500 mb-6">
-              Where does your business operate? SubGuard applies the correct compliance rules automatically.
+              Where does your business operate? FairCancel applies the correct compliance rules automatically.
               Recommended jurisdictions are pre-selected.
             </p>
 
@@ -258,13 +260,13 @@ export default function Onboarding() {
 
         {/* Step 3: Done */}
         {step === 3 && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-12 text-center">
             <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle className="w-8 h-8 text-emerald-500" />
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">You're all set!</h2>
             <p className="text-sm text-gray-500 mb-8 max-w-md mx-auto">
-              SubGuard is now monitoring your cancellation compliance across {jurisdictions.length} jurisdictions.
+              FairCancel is now monitoring your cancellation compliance across {jurisdictions.length} jurisdictions.
               Your first cancellation will generate a full compliance audit trail.
             </p>
             <button

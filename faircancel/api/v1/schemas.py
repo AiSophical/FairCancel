@@ -11,8 +11,10 @@ from pydantic import BaseModel, EmailStr, Field
 
 class CancelRequest(BaseModel):
     """POST /api/v1/cancel request body."""
+    model_config = {"extra": "forbid"}
+
     subscription_id: str = Field(..., min_length=1, max_length=255, pattern=r"^[a-zA-Z0-9_:.\-]+$", description="Processor subscription ID (e.g., sub_1MowQV)")
-    user_id: str = Field(..., min_length=1, max_length=255, description="Your internal user ID")
+    user_id: str = Field(..., min_length=1, max_length=255, pattern=r"^[a-zA-Z0-9_:@.\-]+$", description="Your internal user ID")
     processor: str = Field(default="stripe", description="Payment processor: stripe, paypal, adyen, recurly")
     reason: str | None = Field(default=None, max_length=1000, description="Cancellation reason")
     user_email: EmailStr | None = Field(default=None, description="User email for confirmation")

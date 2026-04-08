@@ -5,7 +5,7 @@ Rate limit: 25 req/s per account. Response time: 30-50ms typical.
 
 All sync Stripe SDK calls are wrapped in asyncio.to_thread() to avoid
 blocking the event loop. Per-call api_key avoids the global race condition
-between processor keys and SubGuard billing keys.
+between processor keys and FairCancel billing keys.
 """
 
 from __future__ import annotations

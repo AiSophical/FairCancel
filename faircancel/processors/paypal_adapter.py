@@ -107,7 +107,7 @@ class PayPalAdapter(ProcessorAdapter):
                 resp = await client.post(
                     f"{self._base_url}/v1/billing/subscriptions/{subscription_id}/{action}",
                     headers=headers,
-                    json={"reason": "Cancelled via SubGuard compliance flow"},
+                    json={"reason": "Cancelled via FairCancel compliance flow"},
                     timeout=30.0,  # PayPal can be slow
                 )
 

@@ -22,7 +22,7 @@ export default function Docs() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-emerald-500" />
-            <span className="text-lg font-bold text-gray-900">SubGuard</span>
+            <span className="text-lg font-bold text-gray-900">FairCancel</span>
             <span className="text-sm text-gray-400 ml-1">Docs</span>
           </Link>
           <Link to="/login" className="text-sm text-gray-600 hover:text-gray-900">Dashboard</Link>
@@ -50,7 +50,7 @@ export default function Docs() {
         </aside>
 
         {/* Content */}
-        <main className="flex-1 p-8 md:p-12 max-w-4xl">
+        <main className="flex-1 p-4 sm:p-8 md:p-12 max-w-4xl">
           {active === 'quickstart' && <Quickstart />}
           {active === 'auth' && <Auth />}
           {active === 'cancel' && <CancelAPI />}
@@ -65,13 +65,13 @@ export default function Docs() {
 }
 
 function H1({ children }) { return <h1 className="text-3xl font-bold text-gray-900 mb-6">{children}</h1> }
-function H2({ children }) { return <h2 className="text-xl font-semibold text-gray-900 mt-10 mb-4">{children}</h2> }
+function H2({ children }) { return <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 mt-10 mb-4">{children}</h2> }
 function P({ children }) { return <p className="text-sm text-gray-600 leading-relaxed mb-4">{children}</p> }
 function CodeBlock({ title, children }) {
   return (
     <div className="mb-6">
       {title && <p className="text-xs font-medium text-gray-500 mb-1">{title}</p>}
-      <pre className="bg-gray-900 text-gray-300 rounded-xl p-5 text-sm overflow-x-auto leading-relaxed">
+      <pre className="bg-gray-900 text-gray-300 rounded-xl p-3 sm:p-5 text-xs sm:text-sm overflow-x-auto leading-relaxed">
         <code>{children}</code>
       </pre>
     </div>
@@ -89,15 +89,15 @@ function Quickstart() {
       <P>Get compliant cancellations running in 3 steps. Total integration time: under 15 minutes.</P>
 
       <H2>1. Get your API key</H2>
-      <P>Sign up at subguard.io. Your API key is shown during onboarding and available in Settings.</P>
+      <P>Sign up at faircancel.com. Your API key is shown during onboarding and available in Settings.</P>
       <CodeBlock title="Your API key looks like:">
         {`sg_live_dK8xP2mN4rT7wQ9vB3cF6jL1yH0zA5kM8nR2pW4...`}
       </CodeBlock>
 
       <H2>2. Cancel a subscription</H2>
-      <P>Send a POST request with the subscription ID and processor. SubGuard handles compliance checks, refund calculation, processor communication, and audit trail — all in one call.</P>
+      <P>Send a POST request with the subscription ID and processor. FairCancel handles compliance checks, refund calculation, processor communication, and audit trail — all in one call.</P>
       <CodeBlock title="cURL">
-{`curl -X POST https://api.subguard.io/api/v1/cancel \\
+{`curl -X POST https://api.faircancel.com/api/v1/cancel \\
   -H "Content-Type: application/json" \\
   -H "X-API-Key: sg_live_your_key_here" \\
   -d '{
@@ -112,7 +112,7 @@ function Quickstart() {
 {`import requests
 
 resp = requests.post(
-    "https://api.subguard.io/api/v1/cancel",
+    "https://api.faircancel.com/api/v1/cancel",
     headers={"X-API-Key": "sg_live_your_key_here"},
     json={
         "subscription_id": "sub_1MowQVLkdIwHu7ix",
@@ -135,9 +135,9 @@ print(resp.json())
       <H2>3. Or use the cancel widget</H2>
       <P>Drop two lines of HTML. Your customers get a compliance-checked 1-click cancel button.</P>
       <CodeBlock title="HTML">
-{`<script src="https://js.subguard.io/cancel-widget.js"
+{`<script src="https://js.faircancel.com/cancel-widget.js"
   data-key="sg_live_your_key" data-processor="stripe"></script>
-<div id="subguard-cancel"></div>`}
+<div id="faircancel-cancel"></div>`}
       </CodeBlock>
 
       <H2>What happens on each cancel</H2>
@@ -198,7 +198,7 @@ function CancelAPI() {
       </div>
 
       <H2>Request body</H2>
-      <div className="border border-gray-200 rounded-xl overflow-hidden mb-6">
+      <div className="overflow-x-auto border border-gray-200 rounded-xl overflow-hidden mb-6">
         <table className="w-full text-sm">
           <thead className="bg-gray-50">
             <tr><th className="text-left px-4 py-2 text-gray-500">Field</th><th className="text-left px-4 py-2 text-gray-500">Type</th><th className="text-left px-4 py-2 text-gray-500">Required</th><th className="text-left px-4 py-2 text-gray-500">Description</th></tr>
@@ -309,12 +309,12 @@ function Widget() {
 
       <H2>Installation</H2>
       <CodeBlock title="HTML — add to your cancellation page">
-{`<script src="https://js.subguard.io/cancel-widget.js"
+{`<script src="https://js.faircancel.com/cancel-widget.js"
   data-key="sg_live_your_key"
   data-processor="stripe"></script>
 
 <!-- Place where you want the cancel button -->
-<div id="subguard-cancel"
+<div id="faircancel-cancel"
   data-subscription-id="sub_1MowQVLkdIwHu7ix"
   data-user-id="usr_12345"
   data-user-email="customer@example.com">
@@ -322,13 +322,13 @@ function Widget() {
       </CodeBlock>
 
       <H2>Configuration attributes</H2>
-      <div className="border border-gray-200 rounded-xl overflow-hidden mb-6">
+      <div className="overflow-x-auto border border-gray-200 rounded-xl overflow-hidden mb-6">
         <table className="w-full text-sm">
           <thead className="bg-gray-50">
             <tr><th className="text-left px-4 py-2 text-gray-500">Attribute</th><th className="text-left px-4 py-2 text-gray-500">On</th><th className="text-left px-4 py-2 text-gray-500">Description</th></tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            <tr><td className="px-4 py-2 font-mono text-xs">data-key</td><td className="px-4 py-2">script</td><td className="px-4 py-2 text-gray-600">Your SubGuard API key</td></tr>
+            <tr><td className="px-4 py-2 font-mono text-xs">data-key</td><td className="px-4 py-2">script</td><td className="px-4 py-2 text-gray-600">Your FairCancel API key</td></tr>
             <tr><td className="px-4 py-2 font-mono text-xs">data-processor</td><td className="px-4 py-2">script</td><td className="px-4 py-2 text-gray-600">stripe, paypal, adyen, or recurly</td></tr>
             <tr><td className="px-4 py-2 font-mono text-xs">data-subscription-id</td><td className="px-4 py-2">div</td><td className="px-4 py-2 text-gray-600">The subscription to cancel</td></tr>
             <tr><td className="px-4 py-2 font-mono text-xs">data-user-id</td><td className="px-4 py-2">div</td><td className="px-4 py-2 text-gray-600">Your internal user ID</td></tr>
@@ -354,10 +354,10 @@ function Webhooks() {
   return (
     <div>
       <H1>Webhooks</H1>
-      <P>SubGuard receives webhooks from payment processors to track subscription lifecycle events. Configure these URLs in your processor dashboard.</P>
+      <P>FairCancel receives webhooks from payment processors to track subscription lifecycle events. Configure these URLs in your processor dashboard.</P>
 
       <H2>Webhook URLs</H2>
-      <div className="border border-gray-200 rounded-xl overflow-hidden mb-6">
+      <div className="overflow-x-auto border border-gray-200 rounded-xl overflow-hidden mb-6">
         <table className="w-full text-sm">
           <thead className="bg-gray-50">
             <tr><th className="text-left px-4 py-2 text-gray-500">Processor</th><th className="text-left px-4 py-2 text-gray-500">URL</th><th className="text-left px-4 py-2 text-gray-500">Verification</th></tr>
@@ -387,7 +387,7 @@ function Processors() {
   return (
     <div>
       <H1>Supported Processors</H1>
-      <P>SubGuard supports 4 payment processors through a unified API. Use the <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs">processor</code> field in your cancel request.</P>
+      <P>FairCancel supports 4 payment processors through a unified API. Use the <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs">processor</code> field in your cancel request.</P>
 
       <H2>Stripe</H2>
       <P>Subscription ID format: <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs">sub_xxx</code>. Supports cancel at period end and immediate cancel. Refunds via charge ID.</P>

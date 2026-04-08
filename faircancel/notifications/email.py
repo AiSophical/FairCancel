@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from html import escape
 
 import httpx
 
@@ -46,19 +47,25 @@ class EmailNotifier:
         """
         subject = "Your subscription has been cancelled"
 
+        # Escape all user-provided values to prevent HTML injection in emails
+        safe_company = escape(str(company_name))
+        safe_sub_id = escape(str(subscription_id))
+        safe_currency = escape(str(refund_currency))
+
         refund_line = ""
         if refund_amount and refund_amount > 0:
-            refund_line = f"<p><strong>Refund:</strong> {refund_currency} {refund_amount:.2f}</p>"
+            refund_line = f"<p><strong>Refund:</strong> {safe_currency} {refund_amount:.2f}</p>"
 
         effective_line = ""
         if effective_date:
-            effective_line = f"<p><strong>Effective date:</strong> {effective_date}</p>"
+            safe_date = escape(str(effective_date))
+            effective_line = f"<p><strong>Effective date:</strong> {safe_date}</p>"
 
         html = f"""
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
             <h2>Subscription Cancelled</h2>
-            <p>Your subscription with {company_name} has been successfully cancelled.</p>
-            <p><strong>Subscription ID:</strong> {subscription_id}</p>
+            <p>Your subscription with {safe_company} has been successfully cancelled.</p>
+            <p><strong>Subscription ID:</strong> {safe_sub_id}</p>
             {refund_line}
             {effective_line}
             <hr>
@@ -67,7 +74,7 @@ class EmailNotifier:
                 A compliance record has been generated for your protection.
             </p>
             <p style="color: #666; font-size: 12px;">
-                Powered by SubGuard — Subscription Compliance
+                Powered by FairCancel — Subscription Compliance
             </p>
         </div>
         """
@@ -82,13 +89,16 @@ class EmailNotifier:
         date: str,
     ) -> EmailResult:
         """Send daily digest to the SaaS company."""
-        subject = f"SubGuard Daily Digest — {cancellation_count} cancellations"
+        safe_date = escape(str(date))
+        safe_count = escape(str(cancellation_count))
+        safe_issues = escape(str(compliance_issues))
+        subject = f"FairCancel Daily Digest — {safe_count} cancellations"
         html = f"""
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2>Daily Cancellation Digest — {date}</h2>
-            <p><strong>Cancellations processed:</strong> {cancellation_count}</p>
-            <p><strong>Compliance issues:</strong> {compliance_issues}</p>
-            <p><a href="https://app.subguard.io/dashboard">View Dashboard</a></p>
+            <h2>Daily Cancellation Digest — {safe_date}</h2>
+            <p><strong>Cancellations processed:</strong> {safe_count}</p>
+            <p><strong>Compliance issues:</strong> {safe_issues}</p>
+            <p><a href="https://app.faircancel.com/dashboard">View Dashboard</a></p>
         </div>
         """
         return await self._send(to_email, subject, html)

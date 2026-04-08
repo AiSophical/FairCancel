@@ -17,20 +17,20 @@ export default function Legal() {
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-emerald-500" />
-            <span className="text-lg font-bold text-gray-900">SubGuard</span>
+            <span className="text-lg font-bold text-gray-900">FairCancel</span>
           </Link>
           <Link to="/" className="text-sm text-gray-600 hover:text-gray-900">Home</Link>
         </div>
       </nav>
 
-      <div className="pt-24 pb-16 max-w-4xl mx-auto px-6">
+      <div className="pt-24 pb-16 max-w-4xl mx-auto px-4 sm:px-6">
         {/* Tabs */}
-        <div className="flex gap-1 bg-gray-100 p-1 rounded-lg mb-10 w-fit">
+        <div className="flex gap-1 bg-gray-100 p-1 rounded-lg mb-10 w-full sm:w-fit">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              className={`px-2 sm:px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors ${
                 tab === t.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
@@ -49,8 +49,8 @@ export default function Legal() {
   )
 }
 
-function H1({ children }) { return <h1 className="text-2xl font-bold text-gray-900 mb-2">{children}</h1> }
-function H2({ children }) { return <h2 className="text-lg font-semibold text-gray-900 mt-8 mb-3">{children}</h2> }
+function H1({ children }) { return <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">{children}</h1> }
+function H2({ children }) { return <h2 className="text-base sm:text-lg font-semibold text-gray-900 mt-8 mb-3">{children}</h2> }
 function P({ children }) { return <p className="text-sm text-gray-600 leading-relaxed mb-4">{children}</p> }
 function Updated() { return <p className="text-xs text-gray-400 mb-8">Last updated: April 2, 2026</p> }
 
@@ -61,31 +61,31 @@ function Terms() {
       <Updated />
 
       <H2>1. Acceptance of Terms</H2>
-      <P>By accessing or using SubGuard ("Service"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree, do not use the Service. "You" refers to the company or entity creating an account.</P>
+      <P>By accessing or using FairCancel ("Service"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree, do not use the Service. "You" refers to the company or entity creating an account.</P>
 
       <H2>2. Description of Service</H2>
-      <P>SubGuard is a subscription cancellation compliance automation platform. The Service checks cancellation flows against multiple regulatory frameworks (including ROSCA, FTC Section 5, US state auto-renewal laws, EU Consumer Rights Directive, UK DMCCA, and payment card network rules), processes cancellations via integrated payment processors, calculates refunds, and generates tamper-evident audit trails.</P>
+      <P>FairCancel is a subscription cancellation compliance automation platform. The Service checks cancellation flows against multiple regulatory frameworks (including ROSCA, FTC Section 5, US state auto-renewal laws, EU Consumer Rights Directive, UK DMCCA, and payment card network rules), processes cancellations via integrated payment processors, calculates refunds, and generates tamper-evident audit trails.</P>
 
       <H2>3. Not Legal Advice</H2>
-      <P>SubGuard is a software tool, not a law firm. The Service implements published regulatory requirements as automated checks but does not constitute legal advice. Compliance scores and reports are informational. You are solely responsible for ensuring your business practices comply with all applicable laws. Always consult qualified legal counsel for jurisdiction-specific guidance.</P>
+      <P>FairCancel is a software tool, not a law firm. The Service implements published regulatory requirements as automated checks but does not constitute legal advice. Compliance scores and reports are informational. You are solely responsible for ensuring your business practices comply with all applicable laws. Always consult qualified legal counsel for jurisdiction-specific guidance.</P>
 
       <H2>4. Account and API Key</H2>
       <P>You are responsible for maintaining the confidentiality of your API key and account credentials. You are responsible for all activity under your account. Notify us immediately if you suspect unauthorized access.</P>
 
       <H2>5. Subscription and Billing</H2>
-      <P>SubGuard is offered on a monthly subscription basis. Pricing is based on your plan tier (Starter, Growth, Scale, or Enterprise). All plans include a 14-day free trial. Billing is handled via Stripe. You may cancel your SubGuard subscription at any time through the billing portal; access continues until the end of the current billing period.</P>
+      <P>FairCancel is offered on a monthly subscription basis. Pricing is based on your plan tier (Starter, Growth, Scale, or Enterprise). All plans include a 14-day free trial. Billing is handled via Stripe. You may cancel your FairCancel subscription at any time through the billing portal; access continues until the end of the current billing period.</P>
 
       <H2>6. Data Processing</H2>
-      <P>When you use SubGuard to process cancellations, we act as a data processor on your behalf. We process subscription IDs, user IDs, email addresses, and cancellation metadata solely to provide the Service. Audit trail data is retained for 3 years per ROSCA requirements. See our Privacy Policy for details.</P>
+      <P>When you use FairCancel to process cancellations, we act as a data processor on your behalf. We process subscription IDs, user IDs, email addresses, and cancellation metadata solely to provide the Service. Audit trail data is retained for 3 years per ROSCA requirements. See our Privacy Policy for details.</P>
 
       <H2>7. Payment Processor Integration</H2>
-      <P>SubGuard integrates with Stripe, PayPal, Adyen, and Recurly using your credentials. You grant SubGuard permission to make API calls to these processors on your behalf (cancel subscriptions, issue refunds, retrieve subscription details). SubGuard does not store your processor API keys beyond encrypted configuration.</P>
+      <P>FairCancel integrates with Stripe, PayPal, Adyen, and Recurly using your credentials. You grant FairCancel permission to make API calls to these processors on your behalf (cancel subscriptions, issue refunds, retrieve subscription details). FairCancel does not store your processor API keys beyond encrypted configuration.</P>
 
       <H2>8. Service Level</H2>
       <P>We target 99.9% uptime for the API. Enterprise plans include a formal SLA. We are not liable for downtime caused by third-party payment processors, network outages, or force majeure events.</P>
 
       <H2>9. Limitation of Liability</H2>
-      <P>SubGuard's total liability is limited to the fees you paid in the 12 months preceding the claim. SubGuard is not liable for regulatory fines, penalties, or enforcement actions. The compliance engine is a tool to help you comply; ultimate compliance responsibility rests with you.</P>
+      <P>FairCancel's total liability is limited to the fees you paid in the 12 months preceding the claim. FairCancel is not liable for regulatory fines, penalties, or enforcement actions. The compliance engine is a tool to help you comply; ultimate compliance responsibility rests with you.</P>
 
       <H2>10. Termination</H2>
       <P>Either party may terminate at any time. Upon termination, your API key is deactivated. Audit trail data is retained for the full 3-year retention period per ROSCA requirements, then deleted.</P>
@@ -141,10 +141,10 @@ function Privacy() {
       <P>You may request export or deletion of your data at any time by contacting support. Note that audit trail data subject to ROSCA retention requirements cannot be deleted before the 3-year retention period expires.</P>
 
       <H2>7. GDPR</H2>
-      <P>For EU customers: SubGuard acts as a data processor. We process data only as instructed by you (the data controller). We support data export (Article 20) and deletion (Article 17, subject to ROSCA retention). Contact us for a Data Processing Agreement (DPA).</P>
+      <P>For EU customers: FairCancel acts as a data processor. We process data only as instructed by you (the data controller). We support data export (Article 20) and deletion (Article 17, subject to ROSCA retention). Contact us for a Data Processing Agreement (DPA).</P>
 
       <H2>8. Contact</H2>
-      <P>Privacy inquiries: privacy@subguard.io</P>
+      <P>Privacy inquiries: privacy@faircancel.com</P>
     </div>
   )
 }
@@ -156,9 +156,9 @@ function Disclaimer() {
       <Updated />
 
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 mb-8">
-        <p className="text-sm text-amber-800 font-semibold mb-2">SubGuard is a compliance automation tool, not legal advice.</p>
+        <p className="text-sm text-amber-800 font-semibold mb-2">FairCancel is a compliance automation tool, not legal advice.</p>
         <p className="text-sm text-amber-700 leading-relaxed">
-          The compliance checks, scores, and reports generated by SubGuard are based on our interpretation
+          The compliance checks, scores, and reports generated by FairCancel are based on our interpretation
           of published regulatory requirements. They do not constitute legal advice, legal opinions, or
           guarantees of compliance. Regulatory requirements change, and their application varies by
           jurisdiction and specific business circumstances.
@@ -166,7 +166,7 @@ function Disclaimer() {
       </div>
 
       <H2>Regulatory Coverage</H2>
-      <P>SubGuard currently checks against the following regulatory frameworks:</P>
+      <P>FairCancel currently checks against the following regulatory frameworks:</P>
       <ul className="text-sm text-gray-600 space-y-1 mb-4 list-disc list-inside">
         <li><strong>US Federal:</strong> ROSCA (Restore Online Shoppers' Confidence Act), FTC Act Section 5</li>
         <li><strong>US State:</strong> California ARL, New York GBL 29-BB, Colorado HB21-1239, and additional state auto-renewal laws</li>
@@ -182,7 +182,7 @@ function Disclaimer() {
       <P>The HMAC-SHA256 tamper-evident audit trail provides evidence of cancellation processing. It is designed to support compliance documentation requirements. However, the existence of an audit trail does not, by itself, establish compliance with any specific regulation.</P>
 
       <H2>Limitation</H2>
-      <P>SubGuard does not guarantee that using the Service will prevent regulatory enforcement actions, fines, or penalties. The regulatory landscape is complex and evolving. You should maintain your own legal compliance program and consult qualified legal counsel.</P>
+      <P>FairCancel does not guarantee that using the Service will prevent regulatory enforcement actions, fines, or penalties. The regulatory landscape is complex and evolving. You should maintain your own legal compliance program and consult qualified legal counsel.</P>
 
       <H2>Enforcement Figures</H2>
       <P>Enforcement figures cited on our website (e.g., Amazon $2.5B, Instacart $60M) are based on publicly reported settlements and are provided for informational context only. They do not imply that similar amounts would apply to your business.</P>

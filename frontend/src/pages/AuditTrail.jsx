@@ -58,9 +58,11 @@ export default function AuditTrail() {
   const handleExportPdf = async () => {
     try {
       const html = await exportReport(cancellationId)
-      const win = window.open('', '_blank')
-      win.document.write(html)
-      win.document.close()
+      // Use Blob URL instead of document.write() to preserve CSP and prevent XSS
+      const blob = new Blob([html], { type: 'text/html' })
+      const url = URL.createObjectURL(blob)
+      window.open(url, '_blank')
+      setTimeout(() => URL.revokeObjectURL(url), 60000)
     } catch (err) {
       alert('Failed to generate report: ' + err.message)
     }

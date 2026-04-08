@@ -1,4 +1,4 @@
-"""Company model — SubGuard's paying customers (SaaS companies)."""
+"""Company model — FairCancel's paying customers (SaaS companies)."""
 
 import uuid
 import secrets
@@ -32,7 +32,7 @@ class Company(Base):
     jurisdictions: Mapped[dict | None] = mapped_column(JSONB, nullable=True)  # list of jurisdiction IDs
     processor: Mapped[str] = mapped_column(String(20), default="stripe")  # primary processor
 
-    # SubGuard's own Stripe billing
+    # FairCancel's own Stripe billing
     stripe_customer_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     stripe_subscription_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     trial_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

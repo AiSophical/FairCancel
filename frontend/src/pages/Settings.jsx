@@ -79,11 +79,11 @@ export default function Settings() {
   }
 
   return (
-    <div className="p-8 max-w-3xl">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 sm:p-8 max-w-3xl">
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Settings</h1>
-          <p className="text-sm text-gray-500">Manage your SubGuard integration</p>
+          <p className="text-sm text-gray-500">Manage your FairCancel integration</p>
         </div>
         <button
           onClick={saveSettings}
@@ -102,7 +102,7 @@ export default function Settings() {
       )}
 
       {/* API Key */}
-      <section className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <section className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <Key className="w-5 h-5 text-gray-400" />
           <h2 className="text-lg font-semibold text-gray-900">API Key</h2>
@@ -122,7 +122,7 @@ export default function Settings() {
       </section>
 
       {/* Processor */}
-      <section className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <section className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <Code className="w-5 h-5 text-gray-400" />
           <h2 className="text-lg font-semibold text-gray-900">Payment Processor</h2>
@@ -140,7 +140,7 @@ export default function Settings() {
       </section>
 
       {/* Widget embed code */}
-      <section className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <section className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <Code className="w-5 h-5 text-gray-400" />
           <h2 className="text-lg font-semibold text-gray-900">Cancel Widget</h2>
@@ -148,20 +148,20 @@ export default function Settings() {
         <p className="text-sm text-gray-500 mb-4">
           Embed this script on your website to add a compliance-checked 1-click cancel button.
         </p>
-        <pre className="bg-gray-900 text-gray-300 rounded-lg p-4 text-sm overflow-x-auto">
+        <pre className="bg-gray-900 text-gray-300 rounded-lg p-4 text-xs sm:text-sm overflow-x-auto">
 {`<script
-  src="https://js.subguard.io/cancel-widget.js"
+  src="https://js.faircancel.com/cancel-widget.js"
   data-key="${apiKey}"
   data-processor="${processor}"
 ></script>
 
 <!-- Place this where you want the cancel button -->
-<div id="subguard-cancel"></div>`}
+<div id="faircancel-cancel"></div>`}
         </pre>
       </section>
 
       {/* Jurisdiction */}
-      <section className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <section className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <Globe className="w-5 h-5 text-gray-400" />
           <h2 className="text-lg font-semibold text-gray-900">Jurisdictions</h2>
@@ -169,7 +169,7 @@ export default function Settings() {
         <p className="text-sm text-gray-500 mb-4">
           Select the jurisdictions your business operates in. This determines which compliance rules are active.
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {JURISDICTIONS.map((j) => (
             <label key={j.id} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
               <input
@@ -185,7 +185,7 @@ export default function Settings() {
       </section>
 
       {/* Notifications */}
-      <section className="bg-white rounded-xl border border-gray-200 p-6">
+      <section className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
           <Bell className="w-5 h-5 text-gray-400" />
           <h2 className="text-lg font-semibold text-gray-900">Notifications</h2>

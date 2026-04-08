@@ -17,10 +17,15 @@ export default function AuditTrailIndex() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
 
+  const [error, setError] = useState(null)
+
   useEffect(() => {
     fetchCancellations(1, 100)
       .then((data) => setCancellations(data.items || []))
-      .catch(() => {})
+      .catch((err) => {
+        console.error('Failed to load cancellations:', err)
+        setError('Failed to load audit data. Please try again.')
+      })
       .finally(() => setLoading(false))
   }, [])
 
@@ -32,8 +37,8 @@ export default function AuditTrailIndex() {
   )
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 sm:p-8">
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Audit Trail</h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -62,6 +67,17 @@ export default function AuditTrailIndex() {
         <div className="flex items-center justify-center h-64">
           <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
         </div>
+      ) : error ? (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center">
+          <XCircle className="w-10 h-10 text-red-400 mx-auto mb-3" />
+          <p className="text-sm text-red-700">{error}</p>
+          <button
+            onClick={() => { setError(null); setLoading(true); fetchCancellations(1, 100).then((data) => setCancellations(data.items || [])).catch((err) => { console.error(err); setError('Failed to load audit data.'); }).finally(() => setLoading(false)); }}
+            className="mt-4 text-sm text-red-600 hover:text-red-700 font-medium underline"
+          >
+            Retry
+          </button>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
           <FileText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
@@ -72,6 +88,7 @@ export default function AuditTrailIndex() {
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
@@ -115,6 +132,7 @@ export default function AuditTrailIndex() {
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

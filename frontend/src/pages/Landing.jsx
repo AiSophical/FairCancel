@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ShieldCheck, Zap, Globe, CreditCard, CheckCircle, ArrowRight,
-  BarChart3, FileText, Clock, AlertTriangle, ChevronDown, ChevronUp,
+  BarChart3, FileText, Clock, AlertTriangle, ChevronDown, ChevronUp, Menu, X,
 } from 'lucide-react'
 
 const TIERS = [
@@ -109,8 +109,8 @@ const FEATURES = [
 
 const FAQ = [
   {
-    q: 'How is SubGuard different from ProsperStack or Churnkey?',
-    a: 'They focus on retention ("reduce churn 39%"). We focus on compliance risk ("$53K/day ROSCA exposure"). SubGuard is compliance-first — it monitors your cancellation flow against ROSCA, state laws, EU consumer rights, and card network rules automatically.',
+    q: 'How is FairCancel different from ProsperStack or Churnkey?',
+    a: 'They focus on retention ("reduce churn 39%"). We focus on compliance risk ("$53K/day ROSCA exposure"). FairCancel is compliance-first — it monitors your cancellation flow against ROSCA, state laws, EU consumer rights, and card network rules automatically.',
   },
   {
     q: 'What happens if a regulation changes?',
@@ -122,11 +122,11 @@ const FAQ = [
   },
   {
     q: 'Do you handle refunds?',
-    a: 'Yes. SubGuard calculates compliant refunds based on jurisdiction (e.g., UK 14-day cooling-off = full refund), proration, and multi-currency rules. It then issues refunds through your processor.',
+    a: 'Yes. FairCancel calculates compliant refunds based on jurisdiction (e.g., UK 14-day cooling-off = full refund), proration, and multi-currency rules. It then issues refunds through your processor.',
   },
   {
-    q: 'Is SubGuard legal advice?',
-    a: 'No. SubGuard is a compliance automation tool, not a law firm. We implement published regulatory requirements as software rules. Always consult qualified legal counsel for your specific situation.',
+    q: 'Is FairCancel legal advice?',
+    a: 'No. FairCancel is a compliance automation tool, not a law firm. We implement published regulatory requirements as software rules. Always consult qualified legal counsel for your specific situation.',
   },
   {
     q: 'What about data retention?',
@@ -151,12 +151,13 @@ export default function Landing() {
 }
 
 function Nav() {
+  const [menuOpen, setMenuOpen] = useState(false)
   return (
     <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-gray-100 z-50">
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-6 h-6 text-emerald-500" />
-          <span className="text-lg font-bold text-gray-900">SubGuard</span>
+          <span className="text-lg font-bold text-gray-900">FairCancel</span>
         </div>
         <div className="hidden md:flex items-center gap-8 text-sm text-gray-600">
           <a href="#features" className="hover:text-gray-900 transition-colors">Features</a>
@@ -165,14 +166,32 @@ function Nav() {
           <a href="#faq" className="hover:text-gray-900 transition-colors">FAQ</a>
         </div>
         <div className="flex items-center gap-3">
-          <Link to="/login" className="text-sm text-gray-600 hover:text-gray-900 transition-colors">
+          <Link to="/login" className="hidden sm:inline text-sm text-gray-600 hover:text-gray-900 transition-colors">
             Log in
           </Link>
-          <Link to="/signup" className="text-sm bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 transition-colors font-medium">
+          <Link to="/signup" className="hidden sm:inline text-sm bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 transition-colors font-medium">
             Start Free Trial
           </Link>
+          <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-gray-600">
+            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
       </div>
+      {/* Mobile dropdown menu */}
+      {menuOpen && (
+        <div className="md:hidden bg-white border-t border-gray-100 px-6 py-4 space-y-3">
+          <a href="#features" onClick={() => setMenuOpen(false)} className="block text-sm text-gray-600 hover:text-gray-900">Features</a>
+          <a href="#pricing" onClick={() => setMenuOpen(false)} className="block text-sm text-gray-600 hover:text-gray-900">Pricing</a>
+          <Link to="/docs" onClick={() => setMenuOpen(false)} className="block text-sm text-gray-600 hover:text-gray-900">Docs</Link>
+          <a href="#faq" onClick={() => setMenuOpen(false)} className="block text-sm text-gray-600 hover:text-gray-900">FAQ</a>
+          <div className="pt-3 border-t border-gray-100 space-y-3">
+            <Link to="/login" onClick={() => setMenuOpen(false)} className="block text-sm text-gray-600 hover:text-gray-900">Log in</Link>
+            <Link to="/signup" onClick={() => setMenuOpen(false)} className="block text-sm bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 transition-colors font-medium text-center">
+              Start Free Trial
+            </Link>
+          </div>
+        </div>
+      )}
     </nav>
   )
 }
@@ -192,14 +211,14 @@ function Hero() {
         </h1>
         <p className="text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed">
           ROSCA fines are $53,088/violation/day. 27 US states, the EU, and Visa all have
-          different cancellation rules. SubGuard checks them all — automatically.
+          different cancellation rules. FairCancel checks them all — automatically.
         </p>
-        <div className="flex items-center justify-center gap-4">
-          <Link to="/signup" className="inline-flex items-center gap-2 bg-emerald-500 text-white px-8 py-3.5 rounded-xl hover:bg-emerald-600 transition-colors text-lg font-medium shadow-lg shadow-emerald-500/20">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <Link to="/signup" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-500 text-white px-8 py-3.5 rounded-xl hover:bg-emerald-600 transition-colors text-lg font-medium shadow-lg shadow-emerald-500/20">
             Start Free Trial
             <ArrowRight className="w-5 h-5" />
           </Link>
-          <a href="#features" className="inline-flex items-center gap-2 text-gray-600 px-6 py-3.5 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors text-lg">
+          <a href="#features" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-gray-600 px-6 py-3.5 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors text-lg">
             See How It Works
           </a>
         </div>
@@ -214,7 +233,7 @@ function EnforcementBanner() {
     <section className="py-12 bg-gray-900">
       <div className="max-w-6xl mx-auto px-6">
         <p className="text-center text-sm text-gray-400 mb-6">Recent enforcement actions against non-compliant cancellation flows</p>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
           {ENFORCEMENT.map((e) => (
             <div key={e.company} className="text-center">
               <p className="text-2xl font-bold text-red-400">{e.fine}</p>
@@ -232,12 +251,12 @@ function Features() {
     <section id="features" className="py-24 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Everything you need for compliant cancellations</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">Everything you need for compliant cancellations</h2>
           <p className="text-lg text-gray-500 max-w-2xl mx-auto">
             One API, four compliance levels, four payment processors. Drop in our widget and start monitoring your cancellation flow from day one.
           </p>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
           {FEATURES.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="p-6 rounded-2xl border border-gray-100 hover:border-emerald-100 hover:bg-emerald-50/30 transition-all">
               <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center mb-4">
@@ -257,14 +276,14 @@ function HowItWorks() {
   const steps = [
     { num: '1', title: 'Sign up & get API key', desc: 'Create your account, choose your plan, and get your API key in under 2 minutes.' },
     { num: '2', title: 'Add the cancel widget', desc: 'Drop 2 lines of HTML on your site. Or use the REST API directly from your backend.', hasCode: true },
-    { num: '3', title: 'Configure jurisdictions', desc: 'Select where your business operates. SubGuard applies the right compliance rules automatically.' },
+    { num: '3', title: 'Configure jurisdictions', desc: 'Select where your business operates. FairCancel applies the right compliance rules automatically.' },
     { num: '4', title: 'Cancellations are compliant', desc: 'Every cancel is checked against 4 levels of regulation, audited with tamper-evident hashing, and reported.' },
   ]
 
   return (
     <section className="py-24 px-6 bg-gray-50">
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-3xl font-bold text-gray-900 text-center mb-16">Live in under an hour</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-16">Live in under an hour</h2>
         <div className="space-y-8">
           {steps.map((s) => (
             <div key={s.num} className="flex gap-6 items-start">
@@ -276,9 +295,9 @@ function HowItWorks() {
                 <p className="text-sm text-gray-500">{s.desc}</p>
                 {s.hasCode && (
                   <pre className="mt-4 bg-gray-900 text-gray-300 rounded-xl p-5 text-sm overflow-x-auto leading-relaxed">
-                    <code>{`<script src="https://js.subguard.io/cancel-widget.js"
+                    <code>{`<script src="https://js.faircancel.com/cancel-widget.js"
   data-key="sg_live_your_key" data-processor="stripe"></script>
-<div id="subguard-cancel"></div>`}</code>
+<div id="faircancel-cancel"></div>`}</code>
                   </pre>
                 )}
               </div>
@@ -295,14 +314,14 @@ function Pricing() {
     <section id="pricing" className="py-24 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Simple, transparent pricing</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">Simple, transparent pricing</h2>
           <p className="text-lg text-gray-500">Pay less than one day of ROSCA fines to protect your entire business.</p>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {TIERS.map((tier) => (
             <div
               key={tier.name}
-              className={`rounded-2xl p-6 flex flex-col ${
+              className={`rounded-2xl p-4 sm:p-6 flex flex-col ${
                 tier.highlight
                   ? 'bg-emerald-500 text-white ring-2 ring-emerald-500 ring-offset-2'
                   : 'bg-white border border-gray-200'
@@ -351,7 +370,7 @@ function FaqSection() {
   return (
     <section id="faq" className="py-24 px-6 bg-gray-50">
       <div className="max-w-3xl mx-auto">
-        <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">Frequently asked questions</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-12">Frequently asked questions</h2>
         <div className="space-y-3">
           {FAQ.map((item, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200">
@@ -382,7 +401,7 @@ function Cta() {
   return (
     <section className="py-24 px-6">
       <div className="max-w-4xl mx-auto text-center">
-        <h2 className="text-3xl font-bold text-gray-900 mb-4">
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">
           Don't wait for the fine
         </h2>
         <p className="text-lg text-gray-500 mb-8 max-w-xl mx-auto">
@@ -406,14 +425,14 @@ function Footer() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <ShieldCheck className="w-5 h-5 text-emerald-500" />
-              <span className="text-sm font-semibold text-gray-900">SubGuard</span>
+              <span className="text-sm font-semibold text-gray-900">FairCancel</span>
             </div>
             <p className="text-xs text-gray-400 max-w-xs">
               Multi-jurisdictional subscription cancellation compliance.
               ROSCA, FTC, 27 state laws, EU CRD, UK DMCCA, Visa/Mastercard.
             </p>
           </div>
-          <div className="flex gap-12">
+          <div className="flex gap-6 sm:gap-12">
             <div>
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Product</p>
               <div className="space-y-2">
@@ -434,10 +453,10 @@ function Footer() {
         </div>
         <div className="border-t border-gray-100 pt-6 flex flex-col md:flex-row items-center justify-between gap-2">
           <p className="text-xs text-gray-400">
-            SubGuard is a compliance automation tool, not legal advice.
+            FairCancel is a compliance automation tool, not legal advice.
             Consult qualified legal counsel for your specific situation.
           </p>
-          <p className="text-xs text-gray-400">2026 SubGuard. All rights reserved.</p>
+          <p className="text-xs text-gray-400">2026 FairCancel. All rights reserved.</p>
         </div>
       </div>
     </footer>

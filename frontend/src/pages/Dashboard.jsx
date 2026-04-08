@@ -59,8 +59,8 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 sm:p-8">
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -74,7 +74,7 @@ export default function Dashboard() {
       </div>
 
       {/* Stats grid */}
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <StatsCard
           title="Compliance Score"
           value={`${stats.compliance_score}/100`}
@@ -106,8 +106,8 @@ export default function Dashboard() {
       </div>
 
       {/* Middle row: chart + compliance score */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="col-span-2 bg-white rounded-xl border border-gray-200 p-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 mb-6">
+        <div className="md:col-span-2 bg-white rounded-xl border border-gray-200 p-6">
           <h3 className="text-sm font-medium text-gray-500 mb-4">Cancellations (14 days)</h3>
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={DEMO_CHART}>
@@ -141,8 +141,8 @@ export default function Dashboard() {
       </div>
 
       {/* Bottom row: feed + processor status */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="col-span-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <div className="md:col-span-2">
           <CancellationFeed cancellations={cancellations} />
         </div>
         <ProcessorStatus />

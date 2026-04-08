@@ -32,10 +32,10 @@ export default function Login() {
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-6">
             <ShieldCheck className="w-8 h-8 text-emerald-500" />
-            <span className="text-2xl font-bold text-gray-900">SubGuard</span>
+            <span className="text-2xl font-bold text-gray-900">FairCancel</span>
           </Link>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Welcome back</h1>
-          <p className="text-sm text-gray-500">Log in to your SubGuard dashboard</p>
+          <p className="text-sm text-gray-500">Log in to your FairCancel dashboard</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">

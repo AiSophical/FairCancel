@@ -264,11 +264,16 @@ class AdyenAdapter(ProcessorAdapter):
                 sign_string = ":".join(signing_fields)
                 import hmac as hmac_mod
                 import hashlib
-                # Adyen HMAC key is hex-encoded
-                hmac_key = bytes.fromhex(self._hmac_key)
-                expected = base64.b64encode(
-                    hmac_mod.new(hmac_key, sign_string.encode(), hashlib.sha256).digest()
-                ).decode()
+                try:
+                    # Adyen HMAC key is hex-encoded
+                    hmac_key = bytes.fromhex(self._hmac_key)
+                    expected = base64.b64encode(
+                        hmac_mod.new(hmac_key, sign_string.encode(), hashlib.sha256).digest()
+                    ).decode()
+                except (ValueError, TypeError):
+                    # Don't leak key material in error messages
+                    logger.error("Adyen HMAC key is malformed — cannot verify webhook")
+                    return None
                 if not hmac_mod.compare_digest(expected, hmac_sig):
                     logger.warning("Adyen webhook HMAC verification FAILED")
                     if get_settings().environment == "production":

@@ -4,20 +4,31 @@ import ComplianceScore from '../components/ComplianceScore'
 import ComplianceRules from '../components/ComplianceRules'
 import { fetchComplianceOverview } from '../lib/api'
 
+// XSS prevention — escape all dynamic values before embedding in HTML
+function escapeHtml(text) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }
+  return String(text).replace(/[&<>"']/g, (m) => map[m])
+}
+
 function exportCompliancePdf(rules, score) {
   const rows = rules.map((r) =>
-    `<tr><td>${r.rule_id}</td><td>${r.name}</td><td>${r.jurisdiction}</td><td>${r.passed ? 'PASS' : 'FAIL'}</td><td>${r.message}</td></tr>`
+    `<tr><td>${escapeHtml(r.rule_id)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.jurisdiction)}</td><td>${r.passed ? 'PASS' : 'FAIL'}</td><td>${escapeHtml(r.message)}</td></tr>`
   ).join('')
-  const html = `<!DOCTYPE html><html><head><title>SubGuard Compliance Report</title>
+  const safeScore = escapeHtml(score)
+  const html = `<!DOCTYPE html><html><head><title>FairCancel Compliance Report</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';">
 <style>body{font-family:sans-serif;padding:40px;max-width:900px;margin:0 auto}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:8px 12px;border:1px solid #e5e7eb;font-size:13px;text-align:left}th{background:#f9fafb;font-weight:600}h1{font-size:22px}@media print{body{padding:20px}}</style>
-</head><body><h1>SubGuard Compliance Report</h1>
-<p>Generated: ${new Date().toISOString()} &middot; Baseline Score: <strong>${score}/100</strong></p>
+</head><body><h1>FairCancel Compliance Report</h1>
+<p>Generated: ${escapeHtml(new Date().toISOString())} &middot; Baseline Score: <strong>${safeScore}/100</strong></p>
 <table><thead><tr><th>Rule ID</th><th>Name</th><th>Jurisdiction</th><th>Status</th><th>Message</th></tr></thead><tbody>${rows}</tbody></table>
-<p style="margin-top:30px;font-size:11px;color:#999">SubGuard compliance automation — not legal advice. Consult qualified counsel.</p>
+<p style="margin-top:30px;font-size:11px;color:#999">FairCancel compliance automation — not legal advice. Consult qualified counsel.</p>
 </body></html>`
-  const win = window.open('', '_blank')
-  win.document.write(html)
-  win.document.close()
+  // Use Blob URL instead of document.write() to preserve CSP and prevent XSS
+  const blob = new Blob([html], { type: 'text/html' })
+  const url = URL.createObjectURL(blob)
+  window.open(url, '_blank')
+  // Revoke after a delay to allow the window to load
+  setTimeout(() => URL.revokeObjectURL(url), 60000)
 }
 
 const DEADLINES = [
@@ -72,7 +83,7 @@ export default function Compliance() {
   const passing = rules.filter((r) => r.passed).length
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Compliance</h1>
@@ -87,7 +98,7 @@ export default function Compliance() {
       </div>
 
       {/* Top stats — dynamically computed */}
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         {[
           { label: 'Federal US', icon: Scale, prefix: 'US-Federal' },
           { label: 'State Laws', icon: Globe, prefix: 'US-' },
@@ -113,8 +124,8 @@ export default function Compliance() {
         })}
       </div>
 
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="col-span-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 mb-6">
+        <div className="md:col-span-2">
           <ComplianceRules rules={rules} />
         </div>
         <div className="space-y-4">
@@ -147,7 +158,7 @@ export default function Compliance() {
       {/* Legal disclaimer */}
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-4">
         <p className="text-xs text-amber-800">
-          <strong>Disclaimer:</strong> SubGuard is a compliance automation tool, not legal advice.
+          <strong>Disclaimer:</strong> FairCancel is a compliance automation tool, not legal advice.
           Compliance scores indicate alignment with known regulatory requirements but do not guarantee
           legal compliance. Consult qualified legal counsel for jurisdiction-specific guidance.
         </p>

@@ -1,9 +1,9 @@
 /**
- * SubGuard Cancel Widget
+ * FairCancel Cancel Widget
  * Embed on client websites for 1-click compliant subscription cancellation.
  *
  * Usage:
- *   <script src="https://js.subguard.io/cancel-widget.js"
+ *   <script src="https://js.faircancel.com/cancel-widget.js"
  *     data-key="sg_live_xxx"
  *     data-processor="stripe"
  *   ></script>
@@ -15,7 +15,7 @@
   const script = document.currentScript;
   const API_KEY = script?.getAttribute('data-key') || '';
   const PROCESSOR = script?.getAttribute('data-processor') || 'stripe';
-  const API_URL = script?.getAttribute('data-api') || 'https://api.subguard.io';
+  const API_URL = script?.getAttribute('data-api') || 'https://api.faircancel.com';
   const CONTAINER_ID = script?.getAttribute('data-container') || 'subguard-cancel';
 
   const STYLES = `
@@ -102,7 +102,7 @@
           <button class="sg-btn-keep" id="sg-keep">Keep Subscription</button>
           <button class="sg-btn-cancel" id="sg-confirm">Cancel Subscription</button>
         </div>
-        <div class="sg-shield">Secured by SubGuard &middot; Compliant cancellation</div>
+        <div class="sg-shield">Secured by FairCancel &middot; Compliant cancellation</div>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -163,12 +163,19 @@
     }
   }
 
+  // XSS prevention — escape all dynamic values before embedding in HTML
+  function esc(text) {
+    var d = document.createElement('div');
+    d.textContent = String(text);
+    return d.innerHTML;
+  }
+
   function showSuccess(data) {
     const modal = document.getElementById('sg-modal');
     if (!modal) return;
 
     const refundText = data.refund?.amount > 0
-      ? `Refund: ${data.refund.currency} ${data.refund.amount.toFixed(2)}`
+      ? `Refund: ${esc(data.refund.currency)} ${esc(data.refund.amount.toFixed(2))}`
       : 'No refund applicable';
 
     modal.innerHTML = `
@@ -181,15 +188,16 @@
           A confirmation email has been sent.
         </p>
         <p style="font-size: 12px; color: #9ca3af;">
-          Compliance score: ${data.compliance_score}/100<br>
-          ID: ${data.cancellation_id}
+          Compliance score: ${esc(data.compliance_score)}/100<br>
+          ID: ${esc(data.cancellation_id)}
         </p>
-        <button class="sg-btn" onclick="document.getElementById('sg-modal-overlay').remove()" style="margin-top: 16px;">
+        <button class="sg-btn" id="sg-close-success" style="margin-top: 16px;">
           Close
         </button>
-        <div class="sg-shield">Secured by SubGuard &middot; Tamper-evident audit trail</div>
+        <div class="sg-shield">Secured by FairCancel &middot; Tamper-evident audit trail</div>
       </div>
     `;
+    document.getElementById('sg-close-success').addEventListener('click', closeModal);
   }
 
   // Auto-init when DOM is ready

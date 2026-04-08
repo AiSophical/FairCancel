@@ -75,24 +75,26 @@ async def stripe_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     if event is None:
         raise HTTPException(status_code=400, detail="Invalid webhook signature")
 
-    event_type = event["type"]
+    event_type = event.get("type", "")
+    event_data = event.get("data") if isinstance(event.get("data"), dict) else {}
     logger.info(f"Stripe webhook received: {event_type}")
 
     match event_type:
         case "customer.subscription.deleted":
-            sub_id = event["data"].get("id", "")
-            await _update_subscription_status(db, "stripe", sub_id, "canceled",
-                                              canceled_at=datetime.now(timezone.utc))
-            await _update_cancellation_status(db, sub_id, CancellationStatus.COMPLETED)
+            sub_id = event_data.get("id", "")
+            if sub_id:
+                await _update_subscription_status(db, "stripe", sub_id, "canceled",
+                                                  canceled_at=datetime.now(timezone.utc))
+                await _update_cancellation_status(db, sub_id, CancellationStatus.COMPLETED)
 
         case "customer.subscription.updated":
-            sub_data = event["data"]
-            sub_id = sub_data.get("id", "")
-            status = sub_data.get("status", "active")
-            if sub_data.get("cancel_at_period_end"):
-                await _update_subscription_status(db, "stripe", sub_id, "pending_cancel")
-            else:
-                await _update_subscription_status(db, "stripe", sub_id, status)
+            sub_id = event_data.get("id", "")
+            if sub_id:
+                status = event_data.get("status", "active")
+                if event_data.get("cancel_at_period_end"):
+                    await _update_subscription_status(db, "stripe", sub_id, "pending_cancel")
+                else:
+                    await _update_subscription_status(db, "stripe", sub_id, status)
 
         case "charge.refunded":
             logger.info(f"Stripe refund confirmed: {event['id']}")
@@ -113,26 +115,30 @@ async def paypal_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     if event is None:
         raise HTTPException(status_code=400, detail="Invalid PayPal webhook")
 
-    event_type = event["type"]
+    event_type = event.get("type", "")
+    event_data = event.get("data") if isinstance(event.get("data"), dict) else {}
     logger.info(f"PayPal webhook received: {event_type}")
 
     match event_type:
         case "BILLING.SUBSCRIPTION.CANCELLED":
-            sub_id = event["data"].get("id", "")
-            await _update_subscription_status(db, "paypal", sub_id, "canceled",
-                                              canceled_at=datetime.now(timezone.utc))
-            await _update_cancellation_status(db, sub_id, CancellationStatus.COMPLETED)
+            sub_id = event_data.get("id", "")
+            if sub_id:
+                await _update_subscription_status(db, "paypal", sub_id, "canceled",
+                                                  canceled_at=datetime.now(timezone.utc))
+                await _update_cancellation_status(db, sub_id, CancellationStatus.COMPLETED)
 
         case "BILLING.SUBSCRIPTION.SUSPENDED":
-            sub_id = event["data"].get("id", "")
-            await _update_subscription_status(db, "paypal", sub_id, "suspended")
+            sub_id = event_data.get("id", "")
+            if sub_id:
+                await _update_subscription_status(db, "paypal", sub_id, "suspended")
 
         case "BILLING.SUBSCRIPTION.EXPIRED":
-            sub_id = event["data"].get("id", "")
-            await _update_subscription_status(db, "paypal", sub_id, "expired")
+            sub_id = event_data.get("id", "")
+            if sub_id:
+                await _update_subscription_status(db, "paypal", sub_id, "expired")
 
         case "PAYMENT.CAPTURE.REFUNDED":
-            logger.info(f"PayPal refund confirmed: {event['id']}")
+            logger.info(f"PayPal refund confirmed: {event.get('id', 'unknown')}")
 
     await db.commit()
     return {"received": True}
@@ -150,22 +156,23 @@ async def adyen_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     if event is None:
         raise HTTPException(status_code=400, detail="Invalid Adyen webhook")
 
-    event_type = event["type"]
+    event_type = event.get("type", "")
+    event_data = event.get("data") if isinstance(event.get("data"), dict) else {}
     logger.info(f"Adyen webhook received: {event_type}")
 
     match event_type:
         case "DISABLE_RECURRING":
             # Adyen uses shopperReference as the identifier
-            shopper_ref = event["data"].get("shopperReference", "")
+            shopper_ref = event_data.get("shopperReference", "")
             if shopper_ref:
                 await _update_subscription_status(db, "adyen", shopper_ref, "canceled",
                                                   canceled_at=datetime.now(timezone.utc))
 
         case "CANCELLATION":
-            logger.info(f"Adyen payment cancelled: {event['id']}")
+            logger.info(f"Adyen payment cancelled: {event.get('id', 'unknown')}")
 
         case "REFUND":
-            logger.info(f"Adyen refund processed: {event['id']}")
+            logger.info(f"Adyen refund processed: {event.get('id', 'unknown')}")
 
     await db.commit()
     # Adyen requires "[accepted]" response
@@ -184,8 +191,9 @@ async def recurly_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     if event is None:
         raise HTTPException(status_code=400, detail="Invalid Recurly webhook")
 
-    event_type = event["type"]
-    sub_id = event["data"].get("subscription_id", "")
+    event_type = event.get("type", "")
+    event_data = event.get("data") if isinstance(event.get("data"), dict) else {}
+    sub_id = event_data.get("subscription_id", "")
     logger.info(f"Recurly webhook received: {event_type} (sub={sub_id})")
 
     match event_type:
