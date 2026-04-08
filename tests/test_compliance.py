@@ -1,7 +1,14 @@
 """Tests for the Compliance Rule Engine."""
 
+from types import SimpleNamespace
+
 import pytest
 from subguard.compliance.engine import ComplianceEngine
+from subguard.compliance.jurisdictions import (
+    effective_compliance_jurisdictions,
+    normalize_jurisdiction_code,
+    refund_jurisdiction_for_company,
+)
 from subguard.compliance.rules.federal import check_rosca, check_ftc_section5
 from subguard.compliance.rules.states import check_california_arl
 from subguard.compliance.rules.eu_uk import check_eu_dsa_withdrawal, check_gdpr_art17
@@ -162,6 +169,20 @@ class TestComplianceEngine:
         assert "eu_dsa_withdrawal" in rules
         assert "gdpr_art17" in rules
 
+    def test_growth_tier_us_includes_major_state_laws(self):
+        """Jurisdiction US = federal + state rules in tier (not only ROSCA/FTC)."""
+        engine = ComplianceEngine(tier="growth", jurisdictions=["US"])
+        rules = engine.applicable_rules
+        assert "illinois_arl" in rules
+        assert "california_arl" in rules
+        assert "eu_dsa_withdrawal" not in rules
+
+    def test_growth_tier_us_plus_eu_includes_both(self):
+        engine = ComplianceEngine(tier="growth", jurisdictions=["US", "EU"])
+        rules = engine.applicable_rules
+        assert "illinois_arl" in rules
+        assert "eu_dsa_withdrawal" in rules
+
     def test_scale_tier_includes_visa(self):
         engine = ComplianceEngine(tier="scale", jurisdictions=["GLOBAL"])
         rules = engine.applicable_rules
@@ -174,6 +195,11 @@ class TestComplianceEngine:
             "time_to_cancel_seconds": 10,
             "consent_recorded": True,
             "terms_disclosed": True,
+            "signup_online": True,
+            "cancel_online": True,
+            "renewal_terms_disclosed": True,
+            "enrollment_confirmation_sent": True,
+            "cancel_method_disclosed": True,
         }
         result = engine.evaluate(ctx)
         assert result.passed is True
@@ -207,3 +233,35 @@ class TestComplianceEngine:
         }
         result = engine.evaluate(ctx)
         assert result.score == 100
+
+
+class TestEffectiveComplianceJurisdictions:
+    def test_falls_back_to_primary_when_no_list(self):
+        c = SimpleNamespace(jurisdiction="US-CA", jurisdictions=None)
+        assert effective_compliance_jurisdictions(c) == ["US-CA"]
+
+    def test_falls_back_to_primary_when_empty_list(self):
+        c = SimpleNamespace(jurisdiction="EU", jurisdictions=[])
+        assert effective_compliance_jurisdictions(c) == ["EU"]
+
+    def test_uses_onboarding_list(self):
+        c = SimpleNamespace(jurisdiction="US", jurisdictions=["US", "US-NY", "EU"])
+        assert effective_compliance_jurisdictions(c) == ["US", "US-NY", "EU"]
+
+    def test_maps_visa_mc_aliases(self):
+        c = SimpleNamespace(jurisdiction="US", jurisdictions=["VISA", "MC"])
+        assert effective_compliance_jurisdictions(c) == ["CARD-VISA", "CARD-MC"]
+
+    def test_dedupes_preserving_order(self):
+        c = SimpleNamespace(jurisdiction="US", jurisdictions=["US", "US-CA", "US"])
+        assert effective_compliance_jurisdictions(c) == ["US", "US-CA"]
+
+    def test_normalize_jurisdiction_code(self):
+        assert normalize_jurisdiction_code("VISA") == "CARD-VISA"
+        assert normalize_jurisdiction_code("US-CA") == "US-CA"
+
+    def test_refund_jurisdiction_prefers_uk_then_eu(self):
+        base = SimpleNamespace(jurisdiction="US")
+        assert refund_jurisdiction_for_company(["US", "UK"], base) == "UK"
+        assert refund_jurisdiction_for_company(["EU", "US-CA"], base) == "EU"
+        assert refund_jurisdiction_for_company(["US-CA"], base) == "US"

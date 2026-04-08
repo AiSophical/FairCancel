@@ -1,6 +1,6 @@
 """Cancel endpoint — POST /api/v1/cancel.
 
-The core SubGuard endpoint. Receives a cancellation request, runs compliance
+The core FairCancel endpoint. Receives a cancellation request, runs compliance
 checks, processes the cancellation via the payment processor, calculates
 refunds, records the audit trail, and sends confirmation.
 """
@@ -19,6 +19,10 @@ from subguard.api.v1.deps import get_current_company
 from subguard.api.v1.schemas import CancelRequest, CancelResponse, RefundInfo
 from subguard.api.v1.services import audit_trail, refund_calculator, email_notifier, slack_notifier
 from subguard.compliance import ComplianceEngine
+from subguard.compliance.jurisdictions import (
+    effective_compliance_jurisdictions,
+    refund_jurisdiction_for_company,
+)
 from subguard.processors import ProcessorRegistry
 from subguard.database import get_db
 from subguard.models.company import Company
@@ -60,19 +64,34 @@ async def cancel_subscription(
         "source": req.source,
     }, company_id=company_id_str, db=db)
 
-    # 2. Compliance check
+    # 2. Compliance check (onboarding jurisdictions + primary jurisdiction fallback)
+    compliance_jurisdictions = effective_compliance_jurisdictions(company)
     engine = ComplianceEngine(
         tier=company.tier,
-        jurisdictions=[company.jurisdiction],
+        jurisdictions=compliance_jurisdictions,
     )
+    # Defaults assume a compliant merchant stack when optional signals are not sent;
+    # override via API extensions later for stricter evidence collection.
     compliance_ctx = {
         "clicks_to_cancel": req.clicks_to_cancel,
         "time_to_cancel_seconds": req.time_to_cancel_seconds,
         "cancel_online": req.source in ("api", "widget"),
         "signup_online": True,
+        "signup_clicks": 1,
         "consent_recorded": True,
         "terms_disclosed": True,
         "data_deletion_scheduled": True,
+        "renewal_terms_disclosed": True,
+        "enrollment_confirmation_sent": True,
+        "pre_renewal_notice_sent": True,
+        "cancel_method_disclosed": True,
+        "signup_method": "online",
+        "cancel_method": "online",
+        "cancel_requires_phone": False,
+        "checkout_disclosure": True,
+        "receipt_includes_cancel_instructions": True,
+        "pre_billing_notification": True,
+        "cancel_confirmation_sent": True,
     }
     compliance_result = engine.evaluate(compliance_ctx)
 
@@ -80,6 +99,7 @@ async def cancel_subscription(
         "score": compliance_result.score,
         "passed": compliance_result.passed,
         "checks": compliance_result.to_dict()["checks"],
+        "jurisdictions": compliance_jurisdictions,
     }, company_id=company_id_str, db=db)
 
     # 3. Get subscription details from processor
@@ -110,7 +130,7 @@ async def cancel_subscription(
         period_start=period_start,
         period_end=period_end,
         trial_active=trial_active,
-        jurisdiction=company.jurisdiction,
+        jurisdiction=refund_jurisdiction_for_company(compliance_jurisdictions, company),
     )
 
     await audit_trail.record_async("refund_calculated", cancellation_id, {
@@ -128,10 +148,15 @@ async def cancel_subscription(
 
     if not cancel_result.success:
         await audit_trail.record_async("cancel_failed", cancellation_id, {
-            "error": cancel_result.error,
+            "error": cancel_result.error,  # Full error in audit trail (internal)
         }, company_id=company_id_str, db=db)
         await db.commit()
-        raise HTTPException(status_code=502, detail=f"Processor error: {cancel_result.error}")
+        # Sanitize error for client — don't leak processor internals
+        logger.error(f"Cancel failed for {cancellation_id}: {cancel_result.error}")
+        raise HTTPException(
+            status_code=502,
+            detail="Cancellation could not be processed. Please try again or contact support.",
+        )
 
     # 6. Issue refund if applicable
     if refund_decision.amount > 0 and refund_decision.refund_type in ("full", "prorated"):

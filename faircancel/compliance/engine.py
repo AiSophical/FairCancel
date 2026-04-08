@@ -9,6 +9,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from subguard.compliance.rules import ALL_RULES
 from subguard.compliance.rules.federal import RuleCheck
+from subguard.compliance.rules.states import STATE_RULES
+
+# US state ARL rule IDs — used when jurisdiction "US" is selected (nationwide scope)
+_US_STATE_RULE_IDS = frozenset(STATE_RULES.keys())
 
 
 # All state rule IDs for convenience
@@ -121,15 +125,33 @@ class ComplianceEngine:
         self._applicable_rules = self._resolve_rules()
 
     def _resolve_rules(self) -> dict[str, callable]:
-        """Determine which rules apply based on tier and jurisdiction."""
+        """Determine which rules apply based on tier and jurisdiction.
+
+        **Tier** caps which rules the subscription may evaluate (TIER_RULES).
+
+        **Jurisdictions** narrow by geography: explicit codes (``US-CA``, ``EU``,
+        ``CARD-VISA``, …) union their rule sets from JURISDICTION_RULES.
+
+        **Special case — ``US``:** Selecting ``US`` means operating under US
+        federal law *and* any US state ARL checks included in the current tier
+        (e.g. Growth → major states; Scale → all mapped states). EU/UK/card
+        network rules still require their respective jurisdiction codes.
+        """
         tier_rules = set(TIER_RULES.get(self._tier, TIER_RULES["starter"]))
 
-        jurisdiction_rules = set()
+        jurisdiction_rules: set[str] = set()
         for j in self._jurisdictions:
-            jurisdiction_rules.update(JURISDICTION_RULES.get(j, []))
+            jurisdiction_rules.update(JURISDICTION_RULES.get(j, ()))
 
-        # Intersection: rules that match both tier and jurisdiction
-        applicable_ids = tier_rules & jurisdiction_rules if jurisdiction_rules else tier_rules
+        # Nationwide US: federal (via JURISDICTION_RULES["US"] in the loop) plus
+        # every US state rule the tier entitles — not only ROSCA/FTC.
+        if "US" in self._jurisdictions:
+            jurisdiction_rules.update(tier_rules & _US_STATE_RULE_IDS)
+
+        if not jurisdiction_rules:
+            applicable_ids = tier_rules
+        else:
+            applicable_ids = tier_rules & jurisdiction_rules
 
         return {rid: ALL_RULES[rid] for rid in applicable_ids if rid in ALL_RULES}
 
