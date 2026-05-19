@@ -3,7 +3,7 @@
 import pytest
 from datetime import datetime, timezone, timedelta
 
-from subguard.refund.calculator import RefundCalculator
+from faircancel.refund.calculator import RefundCalculator
 
 
 @pytest.fixture

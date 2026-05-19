@@ -20,10 +20,10 @@ from typing import Any
 
 import httpx
 
-from subguard.config import get_settings
-from subguard.processors.base import ProcessorAdapter, CancelResult, RefundResult
+from faircancel.config import get_settings
+from faircancel.processors.base import ProcessorAdapter, CancelResult, RefundResult
 
-logger = logging.getLogger("subguard.processors.recurly")
+logger = logging.getLogger("faircancel.processors.recurly")
 
 RECURLY_API = "https://v3.recurly.com"
 

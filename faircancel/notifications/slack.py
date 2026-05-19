@@ -11,9 +11,9 @@ from dataclasses import dataclass
 
 import httpx
 
-from subguard.config import get_settings
+from faircancel.config import get_settings
 
-logger = logging.getLogger("subguard.notifications.slack")
+logger = logging.getLogger("faircancel.notifications.slack")
 
 
 @dataclass

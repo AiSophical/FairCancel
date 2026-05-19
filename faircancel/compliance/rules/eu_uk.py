@@ -1,7 +1,7 @@
 """EU and UK compliance rules — DSA, GDPR Art.17, UK DMCCA."""
 
 from __future__ import annotations
-from subguard.compliance.rules.federal import RuleCheck
+from faircancel.compliance.rules.federal import RuleCheck
 
 
 def check_eu_dsa_withdrawal(ctx: dict) -> RuleCheck:

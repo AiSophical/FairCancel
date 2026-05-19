@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import logging
 
-from subguard.tasks.celery_app import celery_app
+from faircancel.tasks.celery_app import celery_app
 
-logger = logging.getLogger("subguard.tasks.cancel")
+logger = logging.getLogger("faircancel.tasks.cancel")
 
 
 @celery_app.task(bind=True, max_retries=3, default_retry_delay=60)

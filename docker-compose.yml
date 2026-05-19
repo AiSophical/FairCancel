@@ -12,8 +12,8 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./subguard:/app/subguard
-    command: uvicorn subguard.main:app --host 0.0.0.0 --port 8000 --reload
+      - ./faircancel:/app/faircancel
+    command: uvicorn faircancel.main:app --host 0.0.0.0 --port 8000 --reload
 
   worker:
     build: .
@@ -23,20 +23,20 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    command: celery -A subguard.tasks.celery_app worker --loglevel=info --max-tasks-per-child=1000 --concurrency=3
+    command: celery -A faircancel.tasks.celery_app worker --loglevel=info --max-tasks-per-child=1000 --concurrency=3
 
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: subguard
-      POSTGRES_USER: subguard
-      POSTGRES_PASSWORD: subguard
+      POSTGRES_DB: faircancel
+      POSTGRES_USER: faircancel
+      POSTGRES_PASSWORD: faircancel
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U subguard"]
+      test: ["CMD-SHELL", "pg_isready -U faircancel"]
       interval: 5s
       timeout: 5s
       retries: 5

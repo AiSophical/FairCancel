@@ -6,7 +6,7 @@ specific requirements and returns a RuleCheck.
 """
 
 from __future__ import annotations
-from subguard.compliance.rules.federal import RuleCheck
+from faircancel.compliance.rules.federal import RuleCheck
 
 
 # ---------------------------------------------------------------------------

@@ -16,7 +16,7 @@ services:
     restart: always
     env_file: .env
     command: >
-      celery -A subguard.tasks.celery_app worker
+      celery -A faircancel.tasks.celery_app worker
       --loglevel=info
       --max-tasks-per-child=1000
       --concurrency=3
@@ -57,13 +57,13 @@ services:
     image: postgres:16-alpine
     restart: always
     environment:
-      POSTGRES_DB: subguard
-      POSTGRES_USER: subguard
+      POSTGRES_DB: faircancel
+      POSTGRES_USER: faircancel
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U subguard"]
+      test: ["CMD-SHELL", "pg_isready -U faircancel"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -82,9 +82,9 @@ services:
         condition: service_healthy
     environment:
       PGHOST: db
-      PGUSER: subguard
+      PGUSER: faircancel
       PGPASSWORD: ${POSTGRES_PASSWORD}
-      PGDATABASE: subguard
+      PGDATABASE: faircancel
     volumes:
       - ./backups:/backups
     entrypoint: >
@@ -93,7 +93,7 @@ services:
         while true; do
           TIMESTAMP=$$(date +%Y%m%d_%H%M%S)
           DAY_OF_MONTH=$$(date +%d)
-          DAILY_FILE="/backups/daily/subguard_$${TIMESTAMP}.sql.gz"
+          DAILY_FILE="/backups/daily/faircancel_$${TIMESTAMP}.sql.gz"
 
           echo "[pg-backup] Starting backup $${TIMESTAMP}..."
           pg_dump -Fc --no-owner --no-privileges | gzip > "$${DAILY_FILE}"
@@ -104,13 +104,13 @@ services:
 
             # On the 1st of each month, copy to monthly archive
             if [ "$$DAY_OF_MONTH" = "01" ]; then
-              cp "$${DAILY_FILE}" "/backups/monthly/subguard_monthly_$${TIMESTAMP}.sql.gz"
+              cp "$${DAILY_FILE}" "/backups/monthly/faircancel_monthly_$${TIMESTAMP}.sql.gz"
               echo "[pg-backup] Monthly archive created"
             fi
 
             # Prune: keep last 30 daily, 12 monthly
-            ls -t /backups/daily/subguard_*.sql.gz 2>/dev/null | tail -n +31 | xargs rm -f 2>/dev/null
-            ls -t /backups/monthly/subguard_monthly_*.sql.gz 2>/dev/null | tail -n +13 | xargs rm -f 2>/dev/null
+            ls -t /backups/daily/faircancel_*.sql.gz 2>/dev/null | tail -n +31 | xargs rm -f 2>/dev/null
+            ls -t /backups/monthly/faircancel_monthly_*.sql.gz 2>/dev/null | tail -n +13 | xargs rm -f 2>/dev/null
           else
             echo "[pg-backup] FAILED — check DB connectivity"
             rm -f "$${DAILY_FILE}"

@@ -10,11 +10,11 @@ from httpx import AsyncClient, ASGITransport
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from subguard.api.v1.billing import _login_attempts, _signup_attempts
-from subguard.database import Base, get_db
-from subguard.main import app
-from subguard.models.company import Company
-from subguard.processors.base import CancelResult, RefundResult
+from faircancel.api.v1.billing import _login_attempts, _signup_attempts
+from faircancel.database import Base, get_db
+from faircancel.main import app
+from faircancel.models.company import Company
+from faircancel.processors.base import CancelResult, RefundResult
 
 
 @pytest.fixture(autouse=True)
@@ -134,8 +134,8 @@ class TestCancelFlow:
             raw_response={"status": "active"},
         )
 
-        with patch("subguard.processors.registry.ProcessorRegistry.get", return_value=mock_adapter), \
-             patch("subguard.processors.registry.ProcessorRegistry.supported", return_value=["stripe", "paypal", "adyen", "recurly"]):
+        with patch("faircancel.processors.registry.ProcessorRegistry.get", return_value=mock_adapter), \
+             patch("faircancel.processors.registry.ProcessorRegistry.supported", return_value=["stripe", "paypal", "adyen", "recurly"]):
             resp = await client.post("/api/v1/cancel",
                 headers={"X-API-Key": api_key},
                 json={
@@ -161,7 +161,7 @@ class TestCancelFlow:
     async def test_cancel_unsupported_processor(self, authed_client):
         client, api_key = authed_client
 
-        with patch("subguard.processors.registry.ProcessorRegistry.supported", return_value=["stripe", "paypal", "adyen", "recurly"]):
+        with patch("faircancel.processors.registry.ProcessorRegistry.supported", return_value=["stripe", "paypal", "adyen", "recurly"]):
             resp = await client.post("/api/v1/cancel",
                 headers={"X-API-Key": api_key},
                 json={
@@ -179,8 +179,8 @@ class TestCancelFlow:
         mock_adapter = AsyncMock()
         mock_adapter.get_subscription.return_value = {}  # Not found
 
-        with patch("subguard.processors.registry.ProcessorRegistry.get", return_value=mock_adapter), \
-             patch("subguard.processors.registry.ProcessorRegistry.supported", return_value=["stripe", "paypal", "adyen", "recurly"]):
+        with patch("faircancel.processors.registry.ProcessorRegistry.get", return_value=mock_adapter), \
+             patch("faircancel.processors.registry.ProcessorRegistry.supported", return_value=["stripe", "paypal", "adyen", "recurly"]):
             resp = await client.post("/api/v1/cancel",
                 headers={"X-API-Key": api_key},
                 json={
@@ -207,8 +207,8 @@ class TestCancelFlow:
             error="Stripe API error",
         )
 
-        with patch("subguard.processors.registry.ProcessorRegistry.get", return_value=mock_adapter), \
-             patch("subguard.processors.registry.ProcessorRegistry.supported", return_value=["stripe", "paypal", "adyen", "recurly"]):
+        with patch("faircancel.processors.registry.ProcessorRegistry.get", return_value=mock_adapter), \
+             patch("faircancel.processors.registry.ProcessorRegistry.supported", return_value=["stripe", "paypal", "adyen", "recurly"]):
             resp = await client.post("/api/v1/cancel",
                 headers={"X-API-Key": api_key},
                 json={
@@ -267,7 +267,7 @@ class TestBillingValidation:
 class TestRefundEdgeCases:
     def test_zero_day_period(self):
         from datetime import datetime, timezone
-        from subguard.refund.calculator import RefundCalculator
+        from faircancel.refund.calculator import RefundCalculator
 
         calc = RefundCalculator()
         now = datetime.now(timezone.utc)
@@ -280,7 +280,7 @@ class TestRefundEdgeCases:
 
     def test_negative_period(self):
         from datetime import datetime, timezone, timedelta
-        from subguard.refund.calculator import RefundCalculator
+        from faircancel.refund.calculator import RefundCalculator
 
         calc = RefundCalculator()
         now = datetime.now(timezone.utc)
@@ -293,7 +293,7 @@ class TestRefundEdgeCases:
 
     def test_zero_amount(self):
         from datetime import datetime, timezone, timedelta
-        from subguard.refund.calculator import RefundCalculator
+        from faircancel.refund.calculator import RefundCalculator
 
         calc = RefundCalculator()
         now = datetime.now(timezone.utc)
@@ -308,14 +308,14 @@ class TestRefundEdgeCases:
 
 class TestComplianceEdgeCases:
     def test_empty_context(self):
-        from subguard.compliance import ComplianceEngine
+        from faircancel.compliance import ComplianceEngine
         engine = ComplianceEngine(tier="starter", jurisdictions=["US"])
         result = engine.evaluate({})
         assert isinstance(result.score, int)
         assert 0 <= result.score <= 100
 
     def test_none_values_in_context(self):
-        from subguard.compliance import ComplianceEngine
+        from faircancel.compliance import ComplianceEngine
         engine = ComplianceEngine(tier="starter", jurisdictions=["US"])
         ctx = {"clicks_to_cancel": None, "consent_recorded": None}
         result = engine.evaluate(ctx)
@@ -323,7 +323,7 @@ class TestComplianceEdgeCases:
 
     def test_dmcca_fail_closed(self):
         """DMCCA cancel_confirmation_sent defaults to False (fail-closed)."""
-        from subguard.compliance.rules.eu_uk import check_uk_dmcca
+        from faircancel.compliance.rules.eu_uk import check_uk_dmcca
         result = check_uk_dmcca({})  # Empty context — no cancel_confirmation_sent key
         assert not result.passed
         assert "confirmation" in result.message.lower()

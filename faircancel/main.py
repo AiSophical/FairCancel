@@ -9,9 +9,9 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from subguard import __version__
-from subguard.config import get_settings
-from subguard.api.v1 import api_v1_router
+from faircancel import __version__
+from faircancel.config import get_settings
+from faircancel.api.v1 import api_v1_router
 
 settings = get_settings()
 

@@ -1,7 +1,7 @@
 """Card network subscription compliance rules — Visa, Mastercard."""
 
 from __future__ import annotations
-from subguard.compliance.rules.federal import RuleCheck
+from faircancel.compliance.rules.federal import RuleCheck
 
 
 def check_visa_subscription(ctx: dict) -> RuleCheck:

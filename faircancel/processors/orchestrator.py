@@ -15,10 +15,10 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from subguard.processors.base import ProcessorAdapter, CancelResult, RefundResult
-from subguard.processors.registry import ProcessorRegistry
+from faircancel.processors.base import ProcessorAdapter, CancelResult, RefundResult
+from faircancel.processors.registry import ProcessorRegistry
 
-logger = logging.getLogger("subguard.processors.orchestrator")
+logger = logging.getLogger("faircancel.processors.orchestrator")
 
 # Per-processor timeout defaults (seconds)
 PROCESSOR_TIMEOUTS = {

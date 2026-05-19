@@ -12,9 +12,9 @@ from html import escape
 
 import httpx
 
-from subguard.config import get_settings
+from faircancel.config import get_settings
 
-logger = logging.getLogger("subguard.notifications.email")
+logger = logging.getLogger("faircancel.notifications.email")
 
 
 @dataclass

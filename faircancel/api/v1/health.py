@@ -2,12 +2,12 @@
 
 from fastapi import APIRouter
 
-from subguard import __version__
-from subguard.config import get_settings
-from subguard.processors import ProcessorRegistry
-from subguard.processors.orchestrator import orchestrator
-from subguard.compliance.rules import ALL_RULES
-from subguard.api.v1.schemas import (
+from faircancel import __version__
+from faircancel.config import get_settings
+from faircancel.processors import ProcessorRegistry
+from faircancel.processors.orchestrator import orchestrator
+from faircancel.compliance.rules import ALL_RULES
+from faircancel.api.v1.schemas import (
     HealthResponse,
     ProcessorHealthResponse,
     ProcessorHealthListResponse,

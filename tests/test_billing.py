@@ -8,10 +8,10 @@ from httpx import AsyncClient, ASGITransport
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from subguard.api.v1.billing import TIER_PRICES, _login_attempts, _signup_attempts
-from subguard.database import Base, get_db
-from subguard.main import app
-from subguard.models.company import Company
+from faircancel.api.v1.billing import TIER_PRICES, _login_attempts, _signup_attempts
+from faircancel.database import Base, get_db
+from faircancel.main import app
+from faircancel.models.company import Company
 
 
 @pytest.fixture(autouse=True)

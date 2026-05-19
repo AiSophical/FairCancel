@@ -24,9 +24,9 @@ import logging
 from dataclasses import dataclass, asdict
 from threading import Lock
 
-from subguard.config import get_settings
+from faircancel.config import get_settings
 
-logger = logging.getLogger("subguard.audit")
+logger = logging.getLogger("faircancel.audit")
 
 GENESIS_HASH = "0" * 64
 
@@ -47,7 +47,7 @@ class AuditEntryData:
         return asdict(self)
 
 
-class SubGuardAuditTrail:
+class FairCancelAuditTrail:
     """Tamper-evident audit trail for cancellation events.
 
     Each cancellation gets a chain of events:
@@ -116,7 +116,7 @@ class SubGuardAuditTrail:
 
         # Then persist to DB if session provided
         if db is not None:
-            from subguard.models.audit import AuditEntry as AuditEntryModel
+            from faircancel.models.audit import AuditEntry as AuditEntryModel
             db_entry = AuditEntryModel(
                 id=uuid.uuid4(),
                 company_id=uuid.UUID(company_id) if company_id else uuid.uuid4(),
@@ -138,7 +138,7 @@ class SubGuardAuditTrail:
             return self.get_trail(cancellation_id, company_id)
 
         from sqlalchemy import select
-        from subguard.models.audit import AuditEntry as AuditEntryModel
+        from faircancel.models.audit import AuditEntry as AuditEntryModel
 
         stmt = select(AuditEntryModel).where(
             AuditEntryModel.cancellation_id == cancellation_id

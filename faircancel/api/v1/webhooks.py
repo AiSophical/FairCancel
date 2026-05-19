@@ -13,13 +13,13 @@ from fastapi import APIRouter, Depends, Request, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from subguard.api.v1.schemas import WebhookResponse, AdyenWebhookResponse
-from subguard.database import get_db
-from subguard.models.subscription import Subscription
-from subguard.models.cancellation import CancellationRequest, CancellationStatus
-from subguard.processors import ProcessorRegistry
+from faircancel.api.v1.schemas import WebhookResponse, AdyenWebhookResponse
+from faircancel.database import get_db
+from faircancel.models.subscription import Subscription
+from faircancel.models.cancellation import CancellationRequest, CancellationStatus
+from faircancel.processors import ProcessorRegistry
 
-logger = logging.getLogger("subguard.api.webhooks")
+logger = logging.getLogger("faircancel.api.webhooks")
 router = APIRouter(tags=["webhooks"])
 
 

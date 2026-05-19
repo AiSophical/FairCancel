@@ -6,8 +6,8 @@ from functools import lru_cache
 
 class Settings(BaseSettings):
     # Database
-    database_url: str = "postgresql+asyncpg://subguard:subguard@localhost:5432/subguard"
-    database_url_sync: str = "postgresql://subguard:subguard@localhost:5432/subguard"
+    database_url: str = "postgresql+asyncpg://faircancel:faircancel@localhost:5432/faircancel"
+    database_url_sync: str = "postgresql://faircancel:faircancel@localhost:5432/faircancel"
 
     # Redis
     redis_url: str = "redis://localhost:6379/0"
@@ -73,14 +73,14 @@ def get_settings() -> Settings:
     if s.environment == "production":
         _enforce_production_secrets(s)
     else:
-        _detect_misclassified_environment(s, logging.getLogger("subguard.config"))
+        _detect_misclassified_environment(s, logging.getLogger("faircancel.config"))
     return s
 
 
 def _enforce_production_secrets(s: Settings) -> None:
     """Fail fast if production is running with dev placeholder secrets."""
     import logging
-    _logger = logging.getLogger("subguard.config")
+    _logger = logging.getLogger("faircancel.config")
     problems = []
     if "dev-only" in s.audit_hmac_secret:
         problems.append("AUDIT_HMAC_SECRET contains dev placeholder")

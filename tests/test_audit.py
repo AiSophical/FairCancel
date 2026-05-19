@@ -1,12 +1,12 @@
 """Tests for the Audit Trail."""
 
 import pytest
-from subguard.audit.trail import SubGuardAuditTrail
+from faircancel.audit.trail import FairCancelAuditTrail
 
 
 @pytest.fixture
 def trail():
-    return SubGuardAuditTrail(secret="test-secret-key")
+    return FairCancelAuditTrail(secret="test-secret-key")
 
 
 class TestAuditTrail:
@@ -83,8 +83,8 @@ class TestAuditTrail:
         assert break_at == 0
 
     def test_different_secrets_different_hashes(self):
-        trail1 = SubGuardAuditTrail(secret="secret-1")
-        trail2 = SubGuardAuditTrail(secret="secret-2")
+        trail1 = FairCancelAuditTrail(secret="secret-1")
+        trail2 = FairCancelAuditTrail(secret="secret-2")
 
         e1 = trail1.record("test", "CR-001", {"data": "same"})
         e2 = trail2.record("test", "CR-001", {"data": "same"})

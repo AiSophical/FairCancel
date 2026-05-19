@@ -2,15 +2,15 @@
 
 from celery import Celery
 
-from subguard.config import get_settings
+from faircancel.config import get_settings
 
 settings = get_settings()
 
 celery_app = Celery(
-    "subguard",
+    "faircancel",
     broker=settings.redis_url,
     backend=settings.redis_url,
-    include=["subguard.tasks.cancel_tasks"],
+    include=["faircancel.tasks.cancel_tasks"],
 )
 
 celery_app.conf.update(

@@ -25,10 +25,10 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from subguard.api.v1.deps import get_current_company, SESSION_COOKIE
-from subguard.config import get_settings
-from subguard.database import get_db
-from subguard.models.company import Company, _generate_api_key
+from faircancel.api.v1.deps import get_current_company, SESSION_COOKIE
+from faircancel.config import get_settings
+from faircancel.database import get_db
+from faircancel.models.company import Company, _generate_api_key
 
 import hashlib
 
@@ -39,7 +39,7 @@ def _mask_email(email: str) -> str:
     prefix = hashlib.sha256(local.encode()).hexdigest()[:6]
     return f"{prefix}...@{domain}"
 
-logger = logging.getLogger("subguard.api.billing")
+logger = logging.getLogger("faircancel.api.billing")
 router = APIRouter(prefix="/billing", tags=["billing"])
 
 TIER_PRICES = {
@@ -231,7 +231,7 @@ async def signup(req: SignupRequest, request: Request, db: AsyncSession = Depend
                 stripe.Customer.create,
                 email=req.email,
                 name=req.company_name,
-                metadata={"subguard_company_id": company_id_str},
+                metadata={"faircancel_company_id": company_id_str},
                 api_key=settings.stripe_billing_key,
             )
             company.stripe_customer_id = customer.id
@@ -245,7 +245,7 @@ async def signup(req: SignupRequest, request: Request, db: AsyncSession = Depend
                 subscription_data={"trial_period_days": 14},
                 success_url=f"{settings.app_url}/onboarding?session_id={{CHECKOUT_SESSION_ID}}",
                 cancel_url=f"{settings.app_url}/signup",
-                metadata={"subguard_company_id": company_id_str},
+                metadata={"faircancel_company_id": company_id_str},
                 api_key=settings.stripe_billing_key,
             )
             checkout_url = session.url
@@ -432,7 +432,7 @@ async def billing_webhooks(request: Request, db: AsyncSession = Depends(get_db))
     match event_type:
         case "checkout.session.completed":
             session_obj = event.data.object
-            company_id = session_obj.metadata.get("subguard_company_id")
+            company_id = session_obj.metadata.get("faircancel_company_id")
             if company_id:
                 try:
                     company_uuid = uuid.UUID(company_id)

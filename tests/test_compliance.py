@@ -3,16 +3,16 @@
 from types import SimpleNamespace
 
 import pytest
-from subguard.compliance.engine import ComplianceEngine
-from subguard.compliance.jurisdictions import (
+from faircancel.compliance.engine import ComplianceEngine
+from faircancel.compliance.jurisdictions import (
     effective_compliance_jurisdictions,
     normalize_jurisdiction_code,
     refund_jurisdiction_for_company,
 )
-from subguard.compliance.rules.federal import check_rosca, check_ftc_section5
-from subguard.compliance.rules.states import check_california_arl
-from subguard.compliance.rules.eu_uk import check_eu_dsa_withdrawal, check_gdpr_art17
-from subguard.compliance.rules.card_networks import check_visa_subscription
+from faircancel.compliance.rules.federal import check_rosca, check_ftc_section5
+from faircancel.compliance.rules.states import check_california_arl
+from faircancel.compliance.rules.eu_uk import check_eu_dsa_withdrawal, check_gdpr_art17
+from faircancel.compliance.rules.card_networks import check_visa_subscription
 
 
 # --- Individual rule tests ---

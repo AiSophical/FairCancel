@@ -20,10 +20,10 @@ from typing import Any
 
 import httpx
 
-from subguard.config import get_settings
-from subguard.processors.base import ProcessorAdapter, CancelResult, RefundResult
+from faircancel.config import get_settings
+from faircancel.processors.base import ProcessorAdapter, CancelResult, RefundResult
 
-logger = logging.getLogger("subguard.processors.paypal")
+logger = logging.getLogger("faircancel.processors.paypal")
 
 PAYPAL_API_LIVE = "https://api-m.paypal.com"
 PAYPAL_API_SANDBOX = "https://api-m.sandbox.paypal.com"

@@ -3,7 +3,7 @@
 import pytest
 from fastapi import HTTPException
 
-from subguard.ratelimit import API_RATE_LIMIT_MAX, check_api_rate_limit_async, _memory_calls
+from faircancel.ratelimit import API_RATE_LIMIT_MAX, check_api_rate_limit_async, _memory_calls
 
 
 @pytest.fixture(autouse=True)
@@ -16,7 +16,7 @@ def clear_memory_rl():
 @pytest.mark.asyncio
 async def test_memory_backend_allows_under_limit(monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_BACKEND", "memory")
-    from subguard.config import get_settings
+    from faircancel.config import get_settings
 
     get_settings.cache_clear()
 
@@ -27,7 +27,7 @@ async def test_memory_backend_allows_under_limit(monkeypatch):
 @pytest.mark.asyncio
 async def test_memory_backend_429_after_max(monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_BACKEND", "memory")
-    from subguard.config import get_settings
+    from faircancel.config import get_settings
 
     get_settings.cache_clear()
 

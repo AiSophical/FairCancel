@@ -3,7 +3,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
-from subguard.config import get_settings
+from faircancel.config import get_settings
 
 settings = get_settings()
 

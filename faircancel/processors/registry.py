@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from subguard.processors.base import ProcessorAdapter
-from subguard.processors.stripe_adapter import StripeAdapter
-from subguard.processors.paypal_adapter import PayPalAdapter
-from subguard.processors.adyen_adapter import AdyenAdapter
-from subguard.processors.recurly_adapter import RecurlyAdapter
+from faircancel.processors.base import ProcessorAdapter
+from faircancel.processors.stripe_adapter import StripeAdapter
+from faircancel.processors.paypal_adapter import PayPalAdapter
+from faircancel.processors.adyen_adapter import AdyenAdapter
+from faircancel.processors.recurly_adapter import RecurlyAdapter
 
 SUPPORTED_PROCESSORS = ["stripe", "paypal", "adyen", "recurly"]
 

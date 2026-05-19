@@ -7,9 +7,9 @@ runs all applicable checks, and produces a compliance score (0-100).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from subguard.compliance.rules import ALL_RULES
-from subguard.compliance.rules.federal import RuleCheck
-from subguard.compliance.rules.states import STATE_RULES
+from faircancel.compliance.rules import ALL_RULES
+from faircancel.compliance.rules.federal import RuleCheck
+from faircancel.compliance.rules.states import STATE_RULES
 
 # US state ARL rule IDs — used when jurisdiction "US" is selected (nationwide scope)
 _US_STATE_RULE_IDS = frozenset(STATE_RULES.keys())

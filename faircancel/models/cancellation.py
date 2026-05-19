@@ -8,7 +8,7 @@ from sqlalchemy import String, DateTime, Integer, Numeric, ForeignKey, Enum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 
-from subguard.database import Base
+from faircancel.database import Base
 
 
 class CancellationStatus(str, enum.Enum):

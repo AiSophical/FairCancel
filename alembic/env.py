@@ -5,8 +5,8 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 from alembic import context
 
-from subguard.database import Base
-from subguard.models import *  # noqa: F401,F403 — register all models
+from faircancel.database import Base
+from faircancel.models import *  # noqa: F401,F403 — register all models
 
 config = context.config
 

@@ -1,3 +1,3 @@
-from subguard.compliance.engine import ComplianceEngine, ComplianceResult
+from faircancel.compliance.engine import ComplianceEngine, ComplianceResult
 
 __all__ = ["ComplianceEngine", "ComplianceResult"]

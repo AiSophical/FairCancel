@@ -1,5 +1,5 @@
 [project]
-name = "subguard"
+name = "faircancel"
 version = "0.1.0"
 description = "FairCancel — Multi-jurisdictional subscription cancellation compliance SaaS"
 requires-python = ">=3.11"

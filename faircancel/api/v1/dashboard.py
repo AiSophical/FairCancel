@@ -8,15 +8,15 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 
-from subguard.api.v1.deps import get_current_company
-from subguard.api.v1.schemas import (
+from faircancel.api.v1.deps import get_current_company
+from faircancel.api.v1.schemas import (
     DashboardStatsResponse, CancellationListResponse, CancellationListItem,
     ComplianceOverviewResponse, ComplianceRuleInfo,
 )
-from subguard.database import get_db
-from subguard.models.company import Company
-from subguard.models.cancellation import CancellationRequest, CancellationStatus
-from subguard.compliance import ComplianceEngine
+from faircancel.database import get_db
+from faircancel.models.company import Company
+from faircancel.models.cancellation import CancellationRequest, CancellationStatus
+from faircancel.compliance import ComplianceEngine
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 

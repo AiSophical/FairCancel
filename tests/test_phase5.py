@@ -3,11 +3,11 @@
 import pytest
 from unittest.mock import AsyncMock, patch
 
-from subguard.compliance.engine import ComplianceEngine, JURISDICTION_RULES, TIER_RULES
-from subguard.compliance.rules.states import STATE_RULES
-from subguard.compliance.rules.eu_uk import check_uk_dmcca
-from subguard.compliance.rules.card_networks import check_mastercard_subscription
-from subguard.notifications.slack import SlackNotifier, SlackResult
+from faircancel.compliance.engine import ComplianceEngine, JURISDICTION_RULES, TIER_RULES
+from faircancel.compliance.rules.states import STATE_RULES
+from faircancel.compliance.rules.eu_uk import check_uk_dmcca
+from faircancel.compliance.rules.card_networks import check_mastercard_subscription
+from faircancel.notifications.slack import SlackNotifier, SlackResult
 
 
 # ============================================================================
@@ -250,7 +250,7 @@ class TestEngineStateJurisdictions:
 
     def test_enterprise_has_everything(self):
         """Enterprise tier includes all rules."""
-        from subguard.compliance.rules import ALL_RULES
+        from faircancel.compliance.rules import ALL_RULES
         assert set(TIER_RULES["enterprise"]) == set(ALL_RULES.keys())
 
     def test_engine_resolves_illinois(self):
@@ -390,7 +390,7 @@ class TestMastercardEnhanced:
 class TestSlackNotifier:
     @pytest.fixture
     def notifier(self):
-        with patch("subguard.notifications.slack.get_settings") as mock:
+        with patch("faircancel.notifications.slack.get_settings") as mock:
             settings = mock.return_value
             settings.slack_webhook_url = "https://hooks.slack.com/test"
             settings.environment = "development"
@@ -441,7 +441,7 @@ class TestSlackNotifier:
 
     @pytest.mark.asyncio
     async def test_no_webhook_url_skips(self):
-        with patch("subguard.notifications.slack.get_settings") as mock:
+        with patch("faircancel.notifications.slack.get_settings") as mock:
             settings = mock.return_value
             settings.slack_webhook_url = ""
             settings.environment = "development"
@@ -457,7 +457,7 @@ class TestSlackNotifier:
     @pytest.mark.asyncio
     async def test_production_post(self):
         """In production, the notifier should actually POST to the webhook."""
-        with patch("subguard.notifications.slack.get_settings") as mock_settings:
+        with patch("faircancel.notifications.slack.get_settings") as mock_settings:
             settings = mock_settings.return_value
             settings.slack_webhook_url = "https://hooks.slack.com/test"
             settings.environment = "production"

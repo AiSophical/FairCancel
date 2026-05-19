@@ -1,3 +1,3 @@
-from subguard.audit.trail import SubGuardAuditTrail
+from faircancel.audit.trail import FairCancelAuditTrail
 
-__all__ = ["SubGuardAuditTrail"]
+__all__ = ["FairCancelAuditTrail"]

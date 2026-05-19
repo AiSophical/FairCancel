@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from subguard.models.company import Company
+from faircancel.models.company import Company
 
 # UI / API short codes → keys in JURISDICTION_RULES (engine.py)
 JURISDICTION_CODE_ALIASES: dict[str, str] = {
@@ -39,7 +39,7 @@ def _iter_saved_jurisdictions(raw: Any) -> list[str]:
 
 
 def effective_compliance_jurisdictions(company: Company) -> list[str]:
-    """Jurisdictions for :class:`~subguard.compliance.engine.ComplianceEngine`.
+    """Jurisdictions for :class:`~faircancel.compliance.engine.ComplianceEngine`.
 
     Uses the onboarding list when present; otherwise the primary ``jurisdiction``
     field (defaults to ``US`` in the model).
@@ -62,7 +62,7 @@ def effective_compliance_jurisdictions(company: Company) -> list[str]:
 
 
 def refund_jurisdiction_for_company(effective: list[str], company: Company) -> str:
-    """Single jurisdiction key for :class:`~subguard.refund.calculator.RefundCalculator`.
+    """Single jurisdiction key for :class:`~faircancel.refund.calculator.RefundCalculator`.
 
     UK cooling-off and similar rules use the strictest applicable consumer regime
     when multiple regions are selected.

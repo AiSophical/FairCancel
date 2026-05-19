@@ -6,9 +6,9 @@ from fastapi import Header, HTTPException, Depends, Request, Cookie
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from subguard.database import get_db
-from subguard.models.company import Company
-from subguard.ratelimit import check_api_rate_limit_async
+from faircancel.database import get_db
+from faircancel.models.company import Company
+from faircancel.ratelimit import check_api_rate_limit_async
 
 # Cookie name for dashboard sessions
 SESSION_COOKIE = "sg_session"

@@ -5,13 +5,13 @@ import pytest
 from unittest.mock import AsyncMock, patch, MagicMock
 from datetime import datetime, timezone
 
-from subguard.processors.base import ProcessorAdapter, CancelResult, RefundResult
-from subguard.processors.registry import ProcessorRegistry
-from subguard.processors.stripe_adapter import StripeAdapter
-from subguard.processors.paypal_adapter import PayPalAdapter
-from subguard.processors.adyen_adapter import AdyenAdapter
-from subguard.processors.recurly_adapter import RecurlyAdapter
-from subguard.processors.orchestrator import (
+from faircancel.processors.base import ProcessorAdapter, CancelResult, RefundResult
+from faircancel.processors.registry import ProcessorRegistry
+from faircancel.processors.stripe_adapter import StripeAdapter
+from faircancel.processors.paypal_adapter import PayPalAdapter
+from faircancel.processors.adyen_adapter import AdyenAdapter
+from faircancel.processors.recurly_adapter import RecurlyAdapter
+from faircancel.processors.orchestrator import (
     ProcessorOrchestrator,
     CircuitState,
     _is_permanent_error,
@@ -200,7 +200,7 @@ class TestAdyenAdapter:
 
     @pytest.mark.asyncio
     async def test_adyen_amount_conversion(self):
-        from subguard.processors.adyen_adapter import _to_adyen_amount
+        from faircancel.processors.adyen_adapter import _to_adyen_amount
         assert _to_adyen_amount(47.50, "USD") == 4750
         assert _to_adyen_amount(47.50, "EUR") == 4750
         assert _to_adyen_amount(1000, "JPY") == 1000  # Zero-decimal
@@ -280,14 +280,14 @@ class TestRecurlyAdapter:
 
     @pytest.mark.asyncio
     async def test_interval_mapping(self):
-        from subguard.processors.recurly_adapter import _map_interval
+        from faircancel.processors.recurly_adapter import _map_interval
         assert _map_interval(1, "months") == "month"
         assert _map_interval(12, "months") == "year"
         assert _map_interval(3, "months") == "month"  # Quarterly -> month fallback
 
     @pytest.mark.asyncio
     async def test_recurly_timestamp_parsing(self):
-        from subguard.processors.recurly_adapter import _recurly_ts
+        from faircancel.processors.recurly_adapter import _recurly_ts
         assert _recurly_ts(None) is None
         assert _recurly_ts("") is None
         ts = _recurly_ts("2026-01-15T12:00:00Z")

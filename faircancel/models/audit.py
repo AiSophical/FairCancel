@@ -7,7 +7,7 @@ from sqlalchemy import String, DateTime, Float, Integer, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 
-from subguard.database import Base
+from faircancel.database import Base
 
 
 class AuditEntry(Base):

@@ -9,11 +9,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from subguard.api.v1.deps import get_current_company
-from subguard.api.v1.schemas import AuditTrailResponse, AuditEntryResponse
-from subguard.api.v1.services import audit_trail
-from subguard.database import get_db
-from subguard.models.company import Company
+from faircancel.api.v1.deps import get_current_company
+from faircancel.api.v1.schemas import AuditTrailResponse, AuditEntryResponse
+from faircancel.api.v1.services import audit_trail
+from faircancel.database import get_db
+from faircancel.models.company import Company
 
 router = APIRouter(tags=["audit"])
 

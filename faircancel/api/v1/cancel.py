@@ -15,20 +15,20 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from subguard.api.v1.deps import get_current_company
-from subguard.api.v1.schemas import CancelRequest, CancelResponse, RefundInfo
-from subguard.api.v1.services import audit_trail, refund_calculator, email_notifier, slack_notifier
-from subguard.compliance import ComplianceEngine
-from subguard.compliance.jurisdictions import (
+from faircancel.api.v1.deps import get_current_company
+from faircancel.api.v1.schemas import CancelRequest, CancelResponse, RefundInfo
+from faircancel.api.v1.services import audit_trail, refund_calculator, email_notifier, slack_notifier
+from faircancel.compliance import ComplianceEngine
+from faircancel.compliance.jurisdictions import (
     effective_compliance_jurisdictions,
     refund_jurisdiction_for_company,
 )
-from subguard.processors import ProcessorRegistry
-from subguard.database import get_db
-from subguard.models.company import Company
-from subguard.models.cancellation import CancellationRequest, CancellationStatus
+from faircancel.processors import ProcessorRegistry
+from faircancel.database import get_db
+from faircancel.models.company import Company
+from faircancel.models.cancellation import CancellationRequest, CancellationStatus
 
-logger = logging.getLogger("subguard.api.cancel")
+logger = logging.getLogger("faircancel.api.cancel")
 router = APIRouter(tags=["cancel"])
 
 

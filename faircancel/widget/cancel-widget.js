@@ -7,7 +7,7 @@
  *     data-key="sg_live_xxx"
  *     data-processor="stripe"
  *   ></script>
- *   <div id="subguard-cancel"></div>
+ *   <div id="faircancel-cancel"></div>
  */
 (function () {
   'use strict';
@@ -16,7 +16,7 @@
   const API_KEY = script?.getAttribute('data-key') || '';
   const PROCESSOR = script?.getAttribute('data-processor') || 'stripe';
   const API_URL = script?.getAttribute('data-api') || 'https://api.faircancel.com';
-  const CONTAINER_ID = script?.getAttribute('data-container') || 'subguard-cancel';
+  const CONTAINER_ID = script?.getAttribute('data-container') || 'faircancel-cancel';
 
   const STYLES = `
     .sg-widget { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }

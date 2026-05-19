@@ -8,9 +8,9 @@ from collections import defaultdict
 
 from fastapi import HTTPException
 
-from subguard.config import get_settings
+from faircancel.config import get_settings
 
-logger = logging.getLogger("subguard.ratelimit")
+logger = logging.getLogger("faircancel.ratelimit")
 
 API_RATE_LIMIT_WINDOW_SEC = 60
 API_RATE_LIMIT_MAX = 60
